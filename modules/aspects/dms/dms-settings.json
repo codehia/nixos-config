@@ -518,6 +518,7 @@
   "launchPrefix": "",
   "launcherPluginOrder": [],
   "launcherPluginVisibility": {},
+  "launcherStyle": "spotlight",
   "lockAtStartup": false,
   "lockBeforeSuspend": true,
   "lockDateFormat": "",
