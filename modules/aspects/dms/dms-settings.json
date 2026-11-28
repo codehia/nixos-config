@@ -153,9 +153,7 @@
           "id": "powerMenuButton"
         }
       ],
-      "screenPreferences": [
-        "all"
-      ],
+      "screenPreferences": ["all"],
       "scrollEnabled": true,
       "scrollXBehavior": "focusWindow",
       "scrollYBehavior": "none",
@@ -429,9 +427,7 @@
       "widgetType": "desktopClock",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "transparency": 0,
@@ -451,9 +447,7 @@
       "widgetType": "lockDate",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "format": "short",
         "colorMode": "default",
@@ -465,9 +459,7 @@
       "widgetType": "lockAuth",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "profileVisibility": "always",
@@ -479,9 +471,7 @@
       "widgetType": "lockStatus",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "showMediaPlayer": true,
         "showWeather": true,
@@ -493,18 +483,14 @@
       "widgetType": "lockPower",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "shape": "round"
       }
     },
     {
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true
       },
       "enabled": true,
@@ -627,7 +613,6 @@
   },
   "syncComponentAnimationSpeeds": false,
   "syncModeWithPortal": true,
-  "systemTrayIconTintMode": "monochrome",
   "terminalsAlwaysDark": false,
   "updaterCustomCommand": "",
   "updaterTerminalAdditionalParams": "",
@@ -647,9 +632,7 @@
       "widgetType": "desktopClock",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "transparency": 0,
@@ -669,9 +652,7 @@
       "widgetType": "lockDate",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "format": "short",
         "colorMode": "default",
@@ -683,9 +664,7 @@
       "widgetType": "lockAuth",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "style": "expressive",
         "profileVisibility": "always",
@@ -697,9 +676,7 @@
       "widgetType": "lockNotifications",
       "enabled": false,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "mode": 2
       }
@@ -709,9 +686,7 @@
       "widgetType": "lockStatus",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "showMediaPlayer": true,
         "showWeather": true,
@@ -723,9 +698,7 @@
       "widgetType": "lockPower",
       "enabled": true,
       "config": {
-        "displayPreferences": [
-          "all"
-        ],
+        "displayPreferences": ["all"],
         "syncPositionAcrossScreens": true,
         "shape": "round"
       }
@@ -740,9 +713,7 @@
       "id": "dock",
       "name": "Dock",
       "enabled": false,
-      "screenPreferences": [
-        "all"
-      ],
+      "screenPreferences": ["all"],
       "showOnLastDisplay": true,
       "position": 1,
       "mode": "compact",
@@ -811,9 +782,7 @@
   "popoutAnimationDuration": 300,
   "modalAnimationDuration": 300,
   "blurBorderSeeded": true,
-  "dmsWindowsFloatingSeeded": [
-    "hyprland"
-  ],
+  "dmsWindowsFloatingSeeded": ["hyprland"],
   "dashTabs": [
     {
       "id": "overview",

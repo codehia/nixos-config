@@ -6,4 +6,4 @@ repo=$(find "$root" -mindepth 3 -maxdepth 3 -type d -not -path '*/.*' -printf '%
   sort | dms dmenu -p Projects --icon folder --no-custom) || exit 0
 [ -n "$repo" ] || exit 0
 name=$(basename "$repo" | tr '.:' '__') # tmux session names can't hold . or :
-setsid -f ghostty -e tmux new-session -A -s "$name" -c "$root/$repo" nvim
+setsid -f ghostty -e tmux new-session -A -s "$name" -c "$root/$repo" "nvim; exec $SHELL"
