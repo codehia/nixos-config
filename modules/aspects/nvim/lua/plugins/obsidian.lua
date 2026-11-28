@@ -29,14 +29,14 @@ return {
         workspaces = {
           {
             name = 'personal',
-            path = '/home/deus/workspace/personal/vault',
+            path = '/home/deus/workspace/github.com/codehia/vault',
           },
         },
 
         picker = { name = 'telescope' },
 
         daily_notes = {
-          folder = 'daily',
+          folder = 'Journal', -- same files as the DMS Notes menu (dms/menus/notes.sh)
           date_format = '%Y-%m-%d',
         },
 
