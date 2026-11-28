@@ -345,6 +345,36 @@ let
                   hash = "sha256-/155wFIotV9xiZzX9XRGs3ANjBcLJwS4kNDDNO6WkF0=";
                 }
                 + "/DankPomodoroTimer";
+              # `=` trigger. qalc by store path (not PATH) for unit + currency conversion;
+              # exchange rates refresh at most daily.
+              calculator = {
+                src = pkgs.fetchFromGitHub {
+                  owner = "rochacbruno";
+                  repo = "DankCalculator";
+                  rev = "a27b80ad8c3dd42da11af83461674fb362817515";
+                  hash = "sha256-fw5ySERKzK4iSzZhneIp06zFCP1FnxscbI/COzmPAGQ=";
+                };
+                settings = {
+                  calcEngine = "qalc";
+                  qalcCommand = ''${pkgs.libqalculate}/bin/qalc -i -t -set "decimal comma off" -set "update exchange rates 1" -c 0'';
+                };
+              };
+              # Markdown preview + syntax highlighting in the DMS notepad (renders via `dms chroma`).
+              dankNotepadModule.src =
+                pkgs.fetchFromGitHub {
+                  owner = "duxlabs-dev";
+                  repo = "dux-plugins";
+                  rev = "a486ffcf15f81d578710fae31d6129b3a210d3f5";
+                  hash = "sha256-9JQCQBKdGr+t1lzYttda/NUXdyGA2oq7CSE/3nHkWdE=";
+                }
+                + "/DankNotepadModule";
+              # `@` trigger; opens results via xdg-open.
+              webSearch.src = pkgs.fetchFromGitHub {
+                owner = "devnullvoid";
+                repo = "dms-web-search";
+                rev = "821f5b437ea96739ce1cbc85ce324fb55e8884bb";
+                hash = "sha256-UqFgAjW2A75dtlvOZkq4Vv/v/DROoc/ouCXBaVlksPI=";
+              };
             };
             managePluginSettings = true;
             systemd = {
@@ -428,6 +458,12 @@ in
               enable = true;
               package = pkgs.unstable.dux-calendar;
               systemd.enable = true;
+            };
+            # File/folder index for the DMS launcher (DSearchService). Stable module, unstable
+            # package: 26.05 ships 0.2.1; unstable's 2.1.1 matches the DMS 2.x client.
+            dsearch = {
+              enable = true;
+              package = pkgs.unstable.dux-search;
             };
           };
           systemd = {
