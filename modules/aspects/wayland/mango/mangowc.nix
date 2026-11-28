@@ -51,18 +51,21 @@
             "super+shift" = "SUPER+SHIFT";
           };
           dmsBinds = map (
-            b: "${mangoMods.${b.mods}},${if b.key == "space" then "SPACE" else b.key},spawn,${b.cmd}"
+            b:
+            "${mangoMods.${b.mods}},${if b.key == "space" then "SPACE" else b.key},spawn,${b.cmd} # ${b.desc}"
           ) (import ../_dms-binds.nix);
 
+          # Trailing ` # text` is a description for the DMS keybind cheatsheet; mango's
+          # remove_comment() strips everything after a whitespace-preceded `#`.
           workspaceBinds = lib.concatMap (
             n:
             let
               s = toString n;
             in
             [
-              "SUPER,${s},view,${s}"
-              "SUPER+SHIFT,${s},tag,${s}"
-              "SUPER+CTRL,${s},tagsilent,${s}"
+              "SUPER,${s},view,${s} # Go to workspace ${s}"
+              "SUPER+SHIFT,${s},tag,${s} # Move window to workspace ${s}"
+              "SUPER+CTRL,${s},tagsilent,${s} # Send window to workspace ${s} (stay)"
             ]
           ) (lib.range 1 5);
 
@@ -325,74 +328,75 @@
                 ++ workspaceBinds
                 ++ [
                   # Application launchers (launcher: dmsBinds)
-                  "SUPER+SHIFT,Return,spawn,ghostty"
-                  "SUPER,w,spawn,default-browser"
+                  "SUPER+SHIFT,Return,spawn,ghostty # Terminal"
+                  "SUPER,w,spawn,default-browser # Browser"
+                  "SUPER,slash,spawn,dms ipc call keybinds toggle mangowc # Keybind cheatsheet"
 
                   # Window management
-                  "SUPER,c,killclient"
-                  "SUPER,f,togglefullscreen"
-                  "SUPER+SHIFT,f,togglefloating"
-                  "SUPER,x,focuslast"
-                  "SUPER,o,switch_layout"
+                  "SUPER,c,killclient # Close window"
+                  "SUPER,f,togglefullscreen # Fullscreen"
+                  "SUPER+SHIFT,f,togglefloating # Toggle floating"
+                  "SUPER,x,focuslast # Focus last window"
+                  "SUPER,o,switch_layout # Cycle layout"
 
                   # Master layout — zoom = swap with master (mango has no focus-master)
-                  "SUPER,Return,zoom"
-                  "SUPER+ALT,i,incnmaster,+1"
-                  "SUPER+ALT,d,incnmaster,-1"
+                  "SUPER,Return,zoom # Swap with master"
+                  "SUPER+ALT,i,incnmaster,+1 # Add master"
+                  "SUPER+ALT,d,incnmaster,-1 # Remove master"
 
                   # Vim-style focus navigation
-                  "SUPER,h,focusdir,left"
-                  "SUPER,l,focusdir,right"
-                  "SUPER,k,focusdir,up"
-                  "SUPER,j,focusdir,down"
+                  "SUPER,h,focusdir,left # Focus left"
+                  "SUPER,l,focusdir,right # Focus right"
+                  "SUPER,k,focusdir,up # Focus up"
+                  "SUPER,j,focusdir,down # Focus down"
 
                   # Vim-style window moving (swap with neighbor)
-                  "SUPER+SHIFT,h,exchange_client,left"
-                  "SUPER+SHIFT,l,exchange_client,right"
-                  "SUPER+SHIFT,k,exchange_client,up"
-                  "SUPER+SHIFT,j,exchange_client,down"
+                  "SUPER+SHIFT,h,exchange_client,left # Move window left"
+                  "SUPER+SHIFT,l,exchange_client,right # Move window right"
+                  "SUPER+SHIFT,k,exchange_client,up # Move window up"
+                  "SUPER+SHIFT,j,exchange_client,down # Move window down"
 
                   # Resize master factor
-                  "SUPER+CTRL,l,setmfact,+0.02"
-                  "SUPER+CTRL,h,setmfact,-0.02"
+                  "SUPER+CTRL,l,setmfact,+0.02 # Grow master"
+                  "SUPER+CTRL,h,setmfact,-0.02 # Shrink master"
 
                   # Tag navigation (tags are dwm-style workspaces)
                   # z = last workspace via mmsg script (view,0 would show ALL tags)
-                  "SUPER,z,spawn,${viewPrevTag}"
+                  "SUPER,z,spawn,${viewPrevTag} # Previous workspace"
                   # 1-5 view / tag / tagsilent: workspaceBinds above
 
                   # Named scratchpads — canonical Hyprland keys
-                  "SUPER,grave,toggle_named_scratchpad,kitty-term,none,kitty --class kitty-term"
-                  "SUPER,t,toggle_named_scratchpad,org.gnome.Nautilus,none,nautilus"
-                  "SUPER+SHIFT,o,toggle_named_scratchpad,bitwarden,none,bitwarden"
-                  "SUPER+SHIFT,s,toggle_named_scratchpad,Slack,none,slack"
-                  "SUPER+SHIFT,e,toggle_named_scratchpad,io.ente.auth,none,enteauth"
+                  "SUPER,grave,toggle_named_scratchpad,kitty-term,none,kitty --class kitty-term # Scratchpad: terminal"
+                  "SUPER,t,toggle_named_scratchpad,org.gnome.Nautilus,none,nautilus # Scratchpad: files"
+                  "SUPER+SHIFT,o,toggle_named_scratchpad,bitwarden,none,bitwarden # Scratchpad: Bitwarden"
+                  "SUPER+SHIFT,s,toggle_named_scratchpad,Slack,none,slack # Scratchpad: Slack"
+                  "SUPER+SHIFT,e,toggle_named_scratchpad,io.ente.auth,none,enteauth # Scratchpad: Ente Auth"
 
                   # Window stash (tag 6, "S") — see stashToggle above.
                   # n stashes / restores to last focused workspace (context-aware);
                   # SHIFT+n toggles the stash view; SHIFT+u restores to origin tag.
-                  "SUPER,n,spawn,${stashToggle}"
-                  "SUPER+SHIFT,n,view,6"
-                  "SUPER+SHIFT,u,spawn,${restoreToOrigin}"
+                  "SUPER,n,spawn,${stashToggle} # Stash / unstash window"
+                  "SUPER+SHIFT,n,view,6 # Show stash"
+                  "SUPER+SHIFT,u,spawn,${restoreToOrigin} # Restore window to origin"
 
                   # Alt-Tab cycling
-                  "ALT,Tab,focusstack,next"
+                  "ALT,Tab,focusstack,next # Cycle windows"
 
                   # Media/brightness + DMS toggles: dmsBinds (wayland/_dms-binds.nix)
 
                   # Screenshots
-                  "SUPER,p,spawn,${screenshotFull}"
-                  "SUPER+CTRL,p,spawn,${screenshotArea}"
-                  "SUPER+ALT,p,spawn,${screenshotAnnotate}"
+                  "SUPER,p,spawn,${screenshotFull} # Screenshot: full screen"
+                  "SUPER+CTRL,p,spawn,${screenshotArea} # Screenshot: area"
+                  "SUPER+ALT,p,spawn,${screenshotAnnotate} # Screenshot: annotate area"
 
                   # Session
-                  "SUPER+SHIFT,c,reload_config"
-                  "SUPER+SHIFT,q,quit"
+                  "SUPER+SHIFT,c,reload_config # Reload config"
+                  "SUPER+SHIFT,q,quit # Quit session"
                 ];
 
               mousebind = [
-                "SUPER,btn_left,moveresize,move"
-                "SUPER,btn_right,moveresize,resize"
+                "SUPER,btn_left,moveresize,move # Drag window"
+                "SUPER,btn_right,moveresize,resize # Resize window"
               ];
             };
           };

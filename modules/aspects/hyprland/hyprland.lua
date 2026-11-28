@@ -252,105 +252,130 @@ end
 -- Binds
 ------------------------------------------------------------------------------
 local exec = hl.dsp.exec_cmd
+-- `description` shows in the DMS keybind cheatsheet (SUPER + /)
 
 -- DMS (same binds as wayland/_dms-binds.nix, which mango uses — keep in sync)
-hl.bind('SUPER + space', exec('dms ipc launcher toggle'))
-hl.bind('F1', exec('dms ipc audio mute'))
-hl.bind('F2', exec('dms ipc audio decrement 5'))
-hl.bind('F3', exec('dms ipc audio increment 5'))
-hl.bind('F4', exec('dms ipc audio micmute'))
-hl.bind('F5', exec('dms ipc brightness decrement 10 backlight:amdgpu_bl1'))
-hl.bind('F6', exec('dms ipc brightness increment 10 backlight:amdgpu_bl1'))
-hl.bind('SUPER + SHIFT + P', exec('dms ipc powermenu toggle'))
-hl.bind('SUPER + SHIFT + D', exec('dms ipc notifications toggleDoNotDisturb'))
-hl.bind('SUPER + SHIFT + I', exec('dms ipc notepad toggle'))
-hl.bind('SUPER + SHIFT + V', exec('dms ipc clipboard toggle'))
-hl.bind('SUPER + SHIFT + B', exec('dms ipc notifications toggle'))
-hl.bind('SUPER + SHIFT + G', exec('dms ipc control-center toggle'))
+hl.bind('SUPER + space', exec('dms ipc launcher toggle'), { description = 'App launcher' })
+hl.bind('F1', exec('dms ipc audio mute'), { description = 'Mute audio' })
+hl.bind('F2', exec('dms ipc audio decrement 5'), { description = 'Volume down' })
+hl.bind('F3', exec('dms ipc audio increment 5'), { description = 'Volume up' })
+hl.bind('F4', exec('dms ipc audio micmute'), { description = 'Mute microphone' })
+hl.bind('F5', exec('dms ipc brightness decrement 10 backlight:amdgpu_bl1'), { description = 'Brightness down' })
+hl.bind('F6', exec('dms ipc brightness increment 10 backlight:amdgpu_bl1'), { description = 'Brightness up' })
+hl.bind('SUPER + SHIFT + P', exec('dms ipc powermenu toggle'), { description = 'Power menu' })
+hl.bind(
+  'SUPER + SHIFT + D',
+  exec('dms ipc notifications toggleDoNotDisturb'),
+  { description = 'Toggle Do Not Disturb' }
+)
+hl.bind('SUPER + SHIFT + I', exec('dms ipc notepad toggle'), { description = 'Notepad' })
+hl.bind('SUPER + SHIFT + V', exec('dms ipc clipboard toggle'), { description = 'Clipboard history' })
+hl.bind('SUPER + SHIFT + B', exec('dms ipc notifications toggle'), { description = 'Notification center' })
+hl.bind('SUPER + SHIFT + G', exec('dms ipc control-center toggle'), { description = 'Control center' })
+hl.bind('SUPER + slash', exec('dms ipc call keybinds toggle hyprland'), { description = 'Keybind cheatsheet' })
+hl.bind('SUPER + D', exec('menu-projects'), { description = 'Projects' })
+hl.bind('SUPER + A', exec('menu-audio'), { description = 'Audio output' })
+hl.bind('SUPER + S', exec('menu-tmux'), { description = 'tmux sessions' })
+hl.bind('SUPER + R', exec('menu-nixos'), { description = 'NixOS' })
+hl.bind('SUPER + Escape', exec('menu-kill'), { description = 'Kill process' })
+hl.bind('SUPER + I', exec('menu-notes'), { description = "Notes (today's journal)" })
 -- laptop only (dms.nix dms-home.laptop puts it on PATH); a no-op elsewhere
-hl.bind('SUPER + B', exec('battery-charge-toggle'))
+hl.bind('SUPER + B', exec('battery-charge-toggle'), { description = 'Toggle battery charge limit' })
 
 for i = 1, 5 do
   local n = tostring(i)
-  hl.bind('SUPER + ' .. n, hl.dsp.focus({ workspace = n }))
-  hl.bind('SUPER + SHIFT + ' .. n, hl.dsp.window.move({ workspace = n }))
-  hl.bind('SUPER + CTRL + ' .. n, hl.dsp.window.move({ workspace = n, follow = false }))
+  hl.bind('SUPER + ' .. n, hl.dsp.focus({ workspace = n }), { description = 'Go to workspace' })
+  hl.bind('SUPER + SHIFT + ' .. n, hl.dsp.window.move({ workspace = n }), { description = 'Move window to workspace' })
+  hl.bind(
+    'SUPER + CTRL + ' .. n,
+    hl.dsp.window.move({ workspace = n, follow = false }),
+    { description = 'Send window to workspace (stay)' }
+  )
 end
 
 -- Apps
-hl.bind('SUPER + SHIFT + Return', exec('ghostty'))
-hl.bind('SUPER + W', exec('default-browser'))
+hl.bind('SUPER + SHIFT + Return', exec('ghostty'), { description = 'Terminal' })
+hl.bind('SUPER + W', exec('default-browser'), { description = 'Browser' })
 
 -- Master layout
-hl.bind('SUPER + M', hl.dsp.layout('focusmaster'))
-hl.bind('SUPER + Return', hl.dsp.layout('swapwithmaster master'))
-hl.bind('SUPER + SHIFT + R', hl.dsp.layout('rollnext'))
-hl.bind('SUPER + ALT + R', hl.dsp.layout('rollprev'))
-hl.bind('SUPER + ALT + I', hl.dsp.layout('addmaster'))
-hl.bind('SUPER + ALT + D', hl.dsp.layout('removemaster'))
-hl.bind('SUPER + CTRL + L', hl.dsp.layout('mfact +0.02'))
-hl.bind('SUPER + CTRL + H', hl.dsp.layout('mfact -0.02'))
-hl.bind('SUPER + O', cycle_layout)
+hl.bind('SUPER + M', hl.dsp.layout('focusmaster'), { description = 'Focus master' })
+hl.bind('SUPER + Return', hl.dsp.layout('swapwithmaster master'), { description = 'Swap with master' })
+hl.bind('SUPER + SHIFT + R', hl.dsp.layout('rollnext'), { description = 'Roll windows forward' })
+hl.bind('SUPER + ALT + R', hl.dsp.layout('rollprev'), { description = 'Roll windows back' })
+hl.bind('SUPER + ALT + I', hl.dsp.layout('addmaster'), { description = 'Add master' })
+hl.bind('SUPER + ALT + D', hl.dsp.layout('removemaster'), { description = 'Remove master' })
+hl.bind('SUPER + CTRL + L', hl.dsp.layout('mfact +0.02'), { description = 'Grow master' })
+hl.bind('SUPER + CTRL + H', hl.dsp.layout('mfact -0.02'), { description = 'Shrink master' })
+hl.bind('SUPER + O', cycle_layout, { description = 'Cycle layout' })
 
 -- Windows
-hl.bind('SUPER + C', hl.dsp.window.close())
-hl.bind('SUPER + F', hl.dsp.window.fullscreen())
-hl.bind('SUPER + SHIFT + F', hl.dsp.window.float())
-hl.bind('SUPER + X', hl.dsp.focus({ last = true }))
-hl.bind('SUPER + U', hl.dsp.focus({ urgent_or_last = true }))
-hl.bind('ALT + Tab', hl.dsp.window.cycle_next())
+hl.bind('SUPER + C', hl.dsp.window.close(), { description = 'Close window' })
+hl.bind('SUPER + F', hl.dsp.window.fullscreen(), { description = 'Fullscreen' })
+hl.bind('SUPER + SHIFT + F', hl.dsp.window.float(), { description = 'Toggle floating' })
+hl.bind('SUPER + X', hl.dsp.focus({ last = true }), { description = 'Focus last window' })
+hl.bind('SUPER + U', hl.dsp.focus({ urgent_or_last = true }), { description = 'Focus urgent window' })
+hl.bind('ALT + Tab', hl.dsp.window.cycle_next(), { description = 'Cycle windows' })
 
 local dirs = { h = 'left', l = 'right', k = 'up', j = 'down' }
 for key, dir in pairs(dirs) do
-  hl.bind('SUPER + ' .. key, hl.dsp.focus({ direction = dir }))
+  hl.bind('SUPER + ' .. key, hl.dsp.focus({ direction = dir }), { description = 'Focus ' .. dir })
   -- master layout: moving onto a neighbour swaps the two (like mango exchange_client)
-  hl.bind('SUPER + SHIFT + ' .. key, hl.dsp.window.move({ direction = dir }))
-  hl.bind('SUPER + ALT + ' .. key, hl.dsp.window.swap({ direction = dir }))
+  hl.bind('SUPER + SHIFT + ' .. key, hl.dsp.window.move({ direction = dir }), { description = 'Move window ' .. dir })
+  hl.bind('SUPER + ALT + ' .. key, hl.dsp.window.swap({ direction = dir }), { description = 'Swap window ' .. dir })
 end
-hl.bind('SUPER + CTRL + K', hl.dsp.window.resize({ x = 0, y = -10, relative = true }))
-hl.bind('SUPER + CTRL + J', hl.dsp.window.resize({ x = 0, y = 10, relative = true }))
+hl.bind(
+  'SUPER + CTRL + K',
+  hl.dsp.window.resize({ x = 0, y = -10, relative = true }),
+  { description = 'Shrink window height' }
+)
+hl.bind(
+  'SUPER + CTRL + J',
+  hl.dsp.window.resize({ x = 0, y = 10, relative = true }),
+  { description = 'Grow window height' }
+)
 
 -- Workspaces
-hl.bind('SUPER + Z', hl.dsp.focus({ workspace = 'previous' }))
+hl.bind('SUPER + Z', hl.dsp.focus({ workspace = 'previous' }), { description = 'Previous workspace' })
 
 -- Scratchpads + stash
 hl.bind('SUPER + grave', function()
   toggle_special('term')
-end)
+end, { description = 'Scratchpad: terminal' })
 hl.bind('SUPER + T', function()
   toggle_special('filemanager')
-end)
+end, { description = 'Scratchpad: files' })
 hl.bind('SUPER + SHIFT + O', function()
   toggle_special('pw')
-end)
+end, { description = 'Scratchpad: Bitwarden' })
 hl.bind('SUPER + SHIFT + S', function()
   toggle_special('slack')
-end)
+end, { description = 'Scratchpad: Slack' })
 hl.bind('SUPER + SHIFT + E', function()
   toggle_special('ente')
-end)
-hl.bind('SUPER + N', stash_toggle)
+end, { description = 'Scratchpad: Ente Auth' })
+hl.bind('SUPER + N', stash_toggle, { description = 'Stash / unstash window' })
 hl.bind('SUPER + SHIFT + N', function()
   toggle_special(STASH)
-end)
-hl.bind('SUPER + SHIFT + U', restore_to_origin)
+end, { description = 'Show stash' })
+hl.bind('SUPER + SHIFT + U', restore_to_origin, { description = 'Restore window to origin' })
 
 -- Screenshots
-hl.bind('SUPER + P', exec('grimblast --notify copysave screen'))
-hl.bind('SUPER + CTRL + P', exec('grimblast --notify copysave area'))
+hl.bind('SUPER + P', exec('grimblast --notify copysave screen'), { description = 'Screenshot: full screen' })
+hl.bind('SUPER + CTRL + P', exec('grimblast --notify copysave area'), { description = 'Screenshot: area' })
 hl.bind(
   'SUPER + ALT + P',
   exec(
     'mkdir -p "$HOME/Pictures/Screenshots"; FILE=$(mktemp /tmp/screenshot-XXXXXX.png); '
       .. 'grimblast --freeze save area "$FILE" && satty --filename "$FILE" '
       .. '--output-filename "$HOME/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"; rm -f "$FILE"'
-  )
+  ),
+  { description = 'Screenshot: annotate area' }
 )
 
 -- Session (uwsm docs: stop the session with `uwsm stop`, not the exit dispatcher)
-hl.bind('SUPER + SHIFT + C', hl.dsp.reload_config())
-hl.bind('SUPER + SHIFT + Q', exec('uwsm stop'))
+hl.bind('SUPER + SHIFT + C', hl.dsp.reload_config(), { description = 'Reload config' })
+hl.bind('SUPER + SHIFT + Q', exec('uwsm stop'), { description = 'Quit session' })
 
 -- Mouse
-hl.bind('SUPER + mouse:272', hl.dsp.window.drag(), { mouse = true })
-hl.bind('SUPER + mouse:273', hl.dsp.window.resize(), { mouse = true })
+hl.bind('SUPER + mouse:272', hl.dsp.window.drag(), { mouse = true, description = 'Drag window' })
+hl.bind('SUPER + mouse:273', hl.dsp.window.resize(), { mouse = true, description = 'Resize window' })
