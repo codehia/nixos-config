@@ -13,7 +13,7 @@ in
         # Directories
         "inode/directory" = "org.gnome.Nautilus.desktop";
         # PDF
-        "application/pdf" = "okularApplication_pdf.desktop";
+        "application/pdf" = "sioyek.desktop";
       }
       # Markdown
       // openWith "okularApplication_md.desktop" [

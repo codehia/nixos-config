@@ -79,6 +79,7 @@ in
           tmux.enable = false;
           hyprland.enable = false;
           fish.enable = true; # fish syntax colors (stylix only sets the terminal palette)
+          sioyek.enable = false; # stylix themes sioyek
         };
 
         stylix = {
