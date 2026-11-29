@@ -6,32 +6,20 @@
 # flake-parts:  The underlying flake module system (mkFlake).
 { inputs, ... }:
 {
-  imports = [
-    inputs.flake-file.flakeModules.dendritic
-    inputs.den.flakeModules.dendritic
+  imports = with inputs; [
+    flake-file.flakeModules.auto-follow
+    flake-file.flakeModules.dendritic
+    den.flakeModules.dendritic
   ];
 
   flake-file.inputs = {
-    den = {
-      url = "github:denful/den/latest";
-    };
-    flake-file = {
-      url = "github:vic/flake-file";
-    };
-    flake-parts = {
-      url = "github:hercules-ci/flake-parts";
-    };
-    import-tree = {
-      url = "github:vic/import-tree";
-    };
-    nixpkgs = {
-      url = "github:nixos/nixpkgs/nixos-26.05";
-    };
-    nixpkgs-unstable = {
-      url = "github:nixos/nixpkgs?ref=nixos-unstable";
-    };
+    den.url = "github:denful/den";
+    import-tree.url = "github:vic/import-tree";
+    flake-file.url = "github:vic/flake-file";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    nixpkgs-unstable.url = "github:nixos/nixpkgs?ref=nixos-unstable";
   };
-
   # Only building for x86_64-linux. Add more systems here for other architectures.
   systems = [ "x86_64-linux" ];
 }
