@@ -9,6 +9,7 @@
     includes = [
       den.aspects.base-user
       den.aspects.personal-apps
+      den.aspects.media
       den.aspects.zoom
       den.aspects.qbittorrent
     ];
