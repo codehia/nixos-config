@@ -47,7 +47,7 @@
             LESSHISTFILE = "$HOME/.local/state/less/history";
             NODE_REPL_HISTORY = "$HOME/.local/state/node_repl_history";
             NPM_CONFIG_USERCONFIG = "$HOME/.config/npm/npmrc";
-            CLAUDE_CONFIG_DIR = "${config.xdg.configHome}/claude";
+            # CLAUDE_CONFIG_DIR = "${config.xdg.configHome}/claude";
             DOCKER_CONFIG = "${config.xdg.configHome}/docker";
             PARALLEL_HOME = "${config.xdg.configHome}/parallel";
             PYTHON_HISTORY = "${config.xdg.stateHome}/python_history";
