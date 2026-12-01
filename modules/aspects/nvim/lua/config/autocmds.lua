@@ -20,18 +20,9 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
--- Close certain filetypes with <q>
+-- Close certain filetypes with <q> (man's ftplugin already maps q itself)
 vim.api.nvim_create_autocmd('FileType', {
-  pattern = {
-    'qf',
-    'help',
-    'man',
-    'notify',
-    'lspinfo',
-    'spectre_panel',
-    'tsplayground',
-    'PlenaryTestPopup',
-  },
+  pattern = { 'qf', 'help', 'PlenaryTestPopup' },
   callback = function(event)
     vim.bo[event.buf].buflisted = false
     vim.keymap.set('n', 'q', '<cmd>close<cr>', { buffer = event.buf, silent = true })
@@ -56,8 +47,7 @@ vim.api.nvim_create_autocmd({ 'VimResized' }, {
 vim.api.nvim_create_autocmd('FileType', {
   pattern = { 'go', 'gomod' },
   callback = function()
-    vim.bo.expandtab = false
-    vim.bo.tabstop = 4
+    vim.bo.tabstop = 4 -- go/gomod ftplugins already set noexpandtab
     vim.bo.shiftwidth = 4
   end,
   desc = 'Go: tabs with width 4',

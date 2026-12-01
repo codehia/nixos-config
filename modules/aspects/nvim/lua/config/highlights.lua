@@ -75,9 +75,3 @@ vim.api.nvim_create_autocmd('ColorScheme', {
   group = vim.api.nvim_create_augroup('per-lang-highlights', { clear = true }),
   callback = apply,
 })
-
--- The colorscheme loads after config modules (via lze), so the autocmd
--- catches it; apply directly in case one is already active.
-if vim.g.colors_name then
-  apply()
-end

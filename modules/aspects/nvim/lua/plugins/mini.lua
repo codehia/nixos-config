@@ -10,18 +10,14 @@ return {
   after = function()
     -- Mini.starter for start screen
     local starter = require('mini.starter')
-    local function get_header()
-      local handle = io.popen('fortune -s | cowsay')
-      if not handle then
-        return 'Welcome to Neovim!'
-      end
-      local result = handle:read('*a')
-      handle:close()
-      return result
-    end
-
+    -- header as a function: only runs when the starter actually opens (not on
+    -- `nvim file`); cached because the starter re-renders on resize/BufEnter
+    local header
     starter.setup({
-      header = get_header(),
+      header = function()
+        header = header or vim.fn.system('fortune -s | cowsay')
+        return header
+      end,
       items = {
         starter.sections.recent_files(5, true, false),
         starter.sections.builtin_actions(),
@@ -35,49 +31,46 @@ return {
       footer = '',
     })
 
-    -- Mini.statusline
-    local statusline = require('mini.statusline')
-    statusline.setup({ use_icons = vim.g.have_nerd_font })
-
+    -- Mini.statusline — layout via the documented config.content.active.
     -- MiniStatuslineMacro / MiniStatuslineSearch colours live in tokyonight's
     -- on_highlights (plugins/ui.lua) so they survive :colorscheme reloads.
+    local statusline = require('mini.statusline')
 
     local function section_macro()
       local reg = vim.fn.reg_recording()
       return reg ~= '' and ('@' .. reg) or ''
     end
 
-    -- Use mini.statusline's built-in section: it handles searchcount() returning {}
-    -- (no previous pattern), errors from partial patterns (e.g. E54), and timeouts.
+    -- Built-in section: handles searchcount() returning {} (no previous pattern),
+    -- errors from partial patterns (e.g. E54), and timeouts.
     local function section_search()
       local s = statusline.section_searchcount({ trunc_width = 0 })
       return s ~= '' and ('[%s]'):format(s) or ''
     end
 
-    statusline.active = function()
-      local mode, mode_hl = statusline.section_mode({ trunc_width = 20000 })
-      local git = statusline.section_git({ trunc_width = 40 })
-      local filename = statusline.section_filename({ trunc_width = 20000 })
-      local ft = vim.bo.filetype
-      local fileinfo = (ft ~= '' and MiniIcons) and MiniIcons.get('filetype', ft) or ft
-      local location = statusline.section_location()
+    statusline.setup({ -- use_icons defaults to true
+      content = {
+        active = function()
+          local mode, mode_hl = statusline.section_mode({ trunc_width = 20000 })
+          local git = statusline.section_git({ trunc_width = 40 })
+          local filename = statusline.section_filename({ trunc_width = 20000 })
+          local ft = vim.bo.filetype
+          local fileinfo = (ft ~= '' and MiniIcons) and MiniIcons.get('filetype', ft) or ft
 
-      return statusline.combine_groups({
-        { hl = mode_hl, strings = { mode } },
-        { hl = 'MiniStatuslineDevinfo', strings = { git } },
-        { hl = 'MiniStatuslineMacro', strings = { section_macro() } },
-        '%<', -- Mark general truncate point
-        { hl = 'MiniStatuslineFilename', strings = { filename } },
-        '%=', -- End left alignment
-        { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
-        { hl = 'MiniStatuslineSearch', strings = { section_search() } },
-        { hl = mode_hl, strings = { location } },
-      })
-    end
-
-    statusline.section_location = function()
-      return '%2l:%-2v'
-    end
+          return statusline.combine_groups({
+            { hl = mode_hl, strings = { mode } },
+            { hl = 'MiniStatuslineDevinfo', strings = { git } },
+            { hl = 'MiniStatuslineMacro', strings = { section_macro() } },
+            '%<', -- Mark general truncate point
+            { hl = 'MiniStatuslineFilename', strings = { filename } },
+            '%=', -- End left alignment
+            { hl = 'MiniStatuslineFileinfo', strings = { fileinfo } },
+            { hl = 'MiniStatuslineSearch', strings = { section_search() } },
+            { hl = mode_hl, strings = { '%2l:%-2v' } }, -- line:column
+          })
+        end,
+      },
+    })
 
     -- Mini.pairs for auto-pairing brackets
     require('mini.pairs').setup()

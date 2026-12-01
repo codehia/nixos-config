@@ -36,13 +36,13 @@ return {
         end,
         keymap = {
           preset = 'default',
-          ['<C-space>'] = { 'show', 'show_documentation', 'hide_documentation' },
           ['<C-e>'] = { 'hide' },
           ['<C-y>'] = { 'select_and_accept' },
           ['<C-p>'] = { 'select_prev', 'fallback' },
           ['<C-n>'] = { 'select_next', 'fallback' },
-          ['<C-b>'] = { 'scroll_documentation_up', 'fallback' },
-          ['<C-f>'] = { 'scroll_documentation_down', 'fallback' },
+          -- locally_jumpable (not the preset's snippet_forward): with keep_roots/
+          -- link_roots (luasnip below) old snippets stay linked, and Tab should only
+          -- jump within the snippet the cursor is in
           ['<Tab>'] = {
             function()
               local luasnip = require('luasnip')
@@ -64,10 +64,6 @@ return {
             'fallback',
           },
         },
-        appearance = {
-          use_nvim_cmp_as_default = true,
-          nerd_font_variant = 'mono',
-        },
         -- preset wires expand/active/jump AND sources the luasnip registry;
         -- the default snippets source only reads VSCode-JSON from rtp and
         -- never sees ls.add_snippets() entries (config/snippets.lua)
@@ -75,7 +71,6 @@ return {
         sources = {
           default = { 'lsp', 'snippets', 'buffer' },
           providers = {
-            snippets = {},
             buffer = {
               opts = {
                 -- Load completions from all normal buffers (filters out neo-tree, etc.)
@@ -95,13 +90,10 @@ return {
               components = {
                 kind_icon = {
                   text = function(ctx)
-                    local cat = ctx.source_name == 'Path' and 'file' or 'lsp'
-                    local icon = require('mini.icons').get(cat, cat == 'file' and ctx.label or ctx.kind)
-                    return icon .. ctx.icon_gap
+                    return require('mini.icons').get('lsp', ctx.kind) .. ctx.icon_gap
                   end,
                   highlight = function(ctx)
-                    local cat = ctx.source_name == 'Path' and 'file' or 'lsp'
-                    local _, hl = require('mini.icons').get(cat, cat == 'file' and ctx.label or ctx.kind)
+                    local _, hl = require('mini.icons').get('lsp', ctx.kind)
                     return hl
                   end,
                 },
@@ -128,10 +120,13 @@ return {
       -- Load friendly-snippets using the recommended lazy_load() method
       require('luasnip.loaders.from_vscode').lazy_load()
 
-      ls.config.set_config({
-        history = true,
-        updateevents = 'TextChanged,TextChangedI',
-        enable_autosnippets = true,
+      -- modern equivalents of the legacy `history = true` / `updateevents` keys
+      ls.setup({
+        keep_roots = true,
+        link_roots = true,
+        link_children = true,
+        exit_roots = false,
+        update_events = 'TextChanged,TextChangedI',
       })
 
       -- Custom snippets (singleton, den aspect skeletons, lze specs, ...)
@@ -376,12 +371,7 @@ return {
         },
       })
 
-      require('nvim-dap-virtual-text').setup({
-        enabled = true,
-        highlight_changed_variables = true,
-        show_stop_reason = true,
-        virt_text_pos = vim.fn.has('nvim-0.10') == 1 and 'inline' or 'eol',
-      })
+      require('nvim-dap-virtual-text').setup()
 
       dap.listeners.after.event_initialized['dapui_config'] = dapui.open
       dap.listeners.before.event_terminated['dapui_config'] = dapui.close

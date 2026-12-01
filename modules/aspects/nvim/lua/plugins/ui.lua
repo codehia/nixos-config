@@ -4,7 +4,7 @@
 
 return {
   -- ---------------------------------------------------------------------------
-  -- Colorscheme — tokyonight (active) / catppuccin (commented out)
+  -- Colorscheme — tokyonight
   -- ---------------------------------------------------------------------------
   {
     'tokyonight.nvim',
@@ -13,17 +13,7 @@ return {
     after = function()
       require('tokyonight').setup({
         style = 'night',
-        transparent = false,
         terminal_colors = false,
-        dim_inactive = false,
-        styles = {
-          comments = { italic = true },
-          keywords = { italic = true },
-          functions = {},
-          variables = {},
-          sidebars = 'dark',
-          floats = 'dark',
-        },
         -- plugins.all defaults to true when lazy.nvim is not loaded (we use lze).
         -- All 80+ integrations (navic, telescope, blink-cmp, treesitter, gitsigns,
         -- which-key, noice, trouble, indent-blankline, mini, etc.) auto-enabled.
@@ -31,8 +21,7 @@ return {
           hl.GitSignsAdd = { fg = c.git.add, bold = true }
           hl.GitSignsChange = { fg = c.git.change, bold = true }
           hl.GitSignsDelete = { fg = c.git.delete, bold = true }
-          hl.GitSignsTopdelete = { fg = c.git.delete, bold = true }
-          hl.GitSignsChangedelete = { fg = c.git.change, bold = true }
+          -- Topdelete/Changedelete link to Delete/Change (gitsigns default links)
           -- custom mini.statusline sections (plugins/mini.lua)
           hl.MiniStatuslineMacro = { fg = c.orange, bg = c.bg_highlight, bold = true }
           hl.MiniStatuslineSearch = { fg = c.bg, bg = c.orange }
@@ -49,12 +38,10 @@ return {
     lazy = false,
     before = function()
       require('snacks').setup({
-        dashboard = { enabled = false },
-        bigfile = { enabled = true },
-        notifier = { enabled = true, timeout = 3000 },
-        quickfile = { enabled = true },
-        lazygit = { enabled = true },
-        git = { enabled = true },
+        -- an empty table enables a module; lazygit/gitbrowse/zen need no setup
+        bigfile = {},
+        notifier = {},
+        quickfile = {},
         input = {}, -- vim.ui.input (replaces archived dressing.nvim)
       })
 
@@ -115,16 +102,10 @@ return {
     lazy = false,
     after = function()
       require('noice').setup({
-        cmdline = { enabled = true },
-        messages = { enabled = true },
-        popupmenu = { enabled = true },
         notify = { enabled = false }, -- snacks.notifier handles vim.notify
         lsp = {
-          hover = { enabled = false }, -- lspsaga handles hover
+          hover = { enabled = false }, -- built-in K hover (border from vim.o.winborder)
           signature = { enabled = false }, -- blink-cmp handles signature
-          progress = { enabled = true },
-          message = { enabled = true },
-          documentation = { enabled = true },
         },
         routes = {
           -- basedpyright re-analyzes on every keystroke; its progress spam is noise
@@ -144,8 +125,6 @@ return {
           bottom_search = true,
           command_palette = true,
           long_message_to_split = true,
-          inc_rename = false,
-          lsp_doc_border = true,
         },
       })
     end,
@@ -161,16 +140,6 @@ return {
       require('ibl').setup({
         indent = { char = '│', tab_char = '│' },
         scope = { enabled = true, show_start = false, show_end = false },
-        exclude = {
-          filetypes = {
-            'help',
-            'dashboard',
-            'Trouble',
-            'trouble',
-            'notify',
-            'starter',
-          },
-        },
       })
     end,
   },

@@ -8,33 +8,20 @@ local lzextras = require('lzextras')
 -- the last two visited harpoon indices for the <leader>hl toggle
 local harpoon_recent = { cur = nil, prev = nil }
 
+-- upstream harpoon2 README "Telescope" snippet. To remove/reorder entries use
+-- harpoon's own quick menu (<leader>hh): dd a line, then :w or close it.
 local function harpoon_telescope()
-  local harpoon = require('harpoon')
   local conf = require('telescope.config').values
-  local harpoon_files = harpoon:list()
-  local function finder()
-    local paths = {}
-    for _, item in ipairs(harpoon_files.items) do
-      table.insert(paths, item.value)
-    end
-    return require('telescope.finders').new_table({ results = paths })
+  local file_paths = {}
+  for _, item in ipairs(require('harpoon'):list().items) do
+    table.insert(file_paths, item.value)
   end
   require('telescope.pickers')
     .new({}, {
       prompt_title = 'Harpoon',
-      finder = finder(),
+      finder = require('telescope.finders').new_table({ results = file_paths }),
       previewer = conf.file_previewer({}),
       sorter = conf.generic_sorter({}),
-      attach_mappings = function(prompt_bufnr, map)
-        map('i', '<C-d>', function()
-          local state = require('telescope.actions.state')
-          local selected_entry = state.get_selected_entry()
-          local current_picker = state.get_current_picker(prompt_bufnr)
-          table.remove(harpoon_files.items, selected_entry.index)
-          current_picker:refresh(finder())
-        end)
-        return true
-      end,
     })
     :find()
 end
@@ -93,12 +80,14 @@ return {
       --   files only:  *.py          (search only in Python files)
       --   text only:   use <leader>sg instead (no glob needed)
       --   combo:       *.py          then type regex in the grep prompt
-      --   multi-glob:  *.py,*.pyi    (comma-separated)
+      --   multi-glob:  *.py,*.pyi    (comma-separated; one --glob per entry)
       --   exclude:     !*.test.py    (bang prefix excludes)
       local function grep_with_glob(hidden)
         vim.ui.input({ prompt = 'Glob (e.g. *.py  *.py,*.pyi  !*.test.py): ' }, function(glob)
           if glob and glob ~= '' then
-            local opts = { glob_pattern = glob, prompt_title = 'Live Grep (' .. glob .. ')' }
+            -- ripgrep treats '*.py,*.pyi' as one literal glob; pass a list -> one --glob each
+            local globs = vim.tbl_map(vim.trim, vim.split(glob, ',', { trimempty = true }))
+            local opts = { glob_pattern = globs, prompt_title = 'Live Grep (' .. glob .. ')' }
             if hidden then
               opts.additional_args = { '--hidden' }
             end
@@ -143,7 +132,7 @@ return {
   -- ---------------------------------------------------------------------------
   -- Treesitter textobjects — select/move/swap (main-branch module API)
   -- pname: nvim-treesitter-textobjects
-  -- Loaded after nvim-treesitter (it requires it, not the other way around)
+  -- Loaded via on_plugin once nvim-treesitter loads (queries come from it)
   -- ---------------------------------------------------------------------------
   {
     'nvim-treesitter-textobjects',
@@ -227,9 +216,7 @@ return {
     event = 'BufReadPost',
     after = function()
       require('gitsigns').setup({
-        preview_config = { border = 'rounded' },
-
-        -- Option 2 (nerd font icons — plus-circle, pencil, minus-circle, minus-square, pencil-square):
+        -- block-character signs
         signs = {
           add = { text = '▌' },
           change = { text = '▌' },
@@ -312,7 +299,6 @@ return {
     lazy = false,
     after = function()
       require('oil').setup({
-        default_file_explorer = true,
         delete_to_trash = true,
         skip_confirm_for_simple_edits = true,
         view_options = {
@@ -322,8 +308,8 @@ return {
             return name == '..' or name == '.git'
           end,
         },
-        float = { padding = 2, max_width = 90, max_height = 0 },
-        win_options = { wrap = true, winblend = 0 },
+        float = { max_width = 90 },
+        win_options = { wrap = true },
         keymaps = {
           ['<C-c>'] = false,
           ['q'] = 'actions.close',
@@ -337,12 +323,6 @@ return {
   },
 
   -- ---------------------------------------------------------------------------
-  -- Vim-sleuth — auto-detect indentation
-  -- pname: vim-sleuth
-  -- ---------------------------------------------------------------------------
-  { 'vim-sleuth' },
-
-  -- ---------------------------------------------------------------------------
   -- Harpoon2 — fast file navigation with telescope integration
   -- pname: harpoon2
   -- ---------------------------------------------------------------------------
@@ -350,7 +330,10 @@ return {
     'harpoon2',
     keys = {
       lzextras.key2spec('n', '<C-e>', harpoon_telescope, { desc = '[H]arpoon open telescope' }),
-      lzextras.key2spec('n', '<leader>hh', harpoon_telescope, { desc = '[H]arpoon open telescope' }),
+      lzextras.key2spec('n', '<leader>hh', function()
+        local harpoon = require('harpoon')
+        harpoon.ui:toggle_quick_menu(harpoon:list())
+      end, { desc = '[H]arpoon edit list (quick menu)' }),
       lzextras.key2spec('n', '<leader>ha', function()
         require('harpoon'):list():add()
       end, { desc = '[H]arpoon add file' }),
@@ -428,12 +411,7 @@ return {
     event = 'BufReadPost',
     after = function()
       require('todo-comments').setup()
-      vim.keymap.set('n', '<leader>st', function()
-        require('telescope.builtin').grep_string({
-          search = 'TODO|FIXME|HACK|NOTE|BUG|WARN',
-          use_regex = true,
-        })
-      end, { desc = '[S]earch [T]odo comments' })
+      vim.keymap.set('n', '<leader>st', '<cmd>TodoTelescope<CR>', { desc = '[S]earch [T]odo comments' })
       vim.keymap.set('n', '<leader>xt', '<cmd>Trouble todo toggle<CR>', { desc = 'Trouble: todo list' })
     end,
   },
@@ -446,7 +424,7 @@ return {
     'octo.nvim',
     cmd = 'Octo',
     after = function()
-      require('octo').setup({ default_to_projects_v2 = true, picker = 'telescope' })
+      require('octo').setup({ default_to_projects_v2 = true })
     end,
   },
 

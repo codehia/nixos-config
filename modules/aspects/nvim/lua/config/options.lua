@@ -9,9 +9,6 @@ vim.g.no_python_maps = true
 vim.g.no_go_maps = true
 vim.g.no_rust_maps = true
 
--- Nerd font available (read by mini.statusline for icons)
-vim.g.have_nerd_font = true
-
 -- Make line numbers default with relative numbers
 vim.wo.number = true
 vim.wo.relativenumber = true
@@ -63,9 +60,6 @@ vim.opt.listchars = {
 -- Preview substitutions live
 vim.opt.inccommand = 'split'
 
--- Set highlight on search
-vim.opt.hlsearch = true
-
 -- Scrolling and display
 vim.opt.scrolloff = 10
 vim.opt.laststatus = 3
@@ -93,7 +87,6 @@ vim.opt.foldmethod = 'expr'
 vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
 vim.opt.foldtext = ''
 vim.opt.foldnestmax = 3
-vim.opt.foldcolumn = '0'
 vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99
 
