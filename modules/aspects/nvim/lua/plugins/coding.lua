@@ -13,7 +13,7 @@ return {
     'lazydev.nvim',
     ft = 'lua',
     after = function()
-      require('lazydev').setup({ library = {} })
+      require('lazydev').setup()
     end,
   },
 
@@ -88,9 +88,9 @@ return {
             },
           },
         },
+        -- window borders: nil = use vim.o.winborder (blink config/shared.lua)
         completion = {
           menu = {
-            border = 'rounded',
             draw = {
               components = {
                 kind_icon = {
@@ -108,15 +108,9 @@ return {
               },
             },
           },
-          documentation = {
-            auto_show = true,
-            window = { border = 'rounded' },
-          },
+          documentation = { auto_show = true },
         },
-        signature = {
-          enabled = true,
-          window = { border = 'rounded' },
-        },
+        signature = { enabled = true },
       })
     end,
   },
@@ -192,9 +186,12 @@ return {
     event = 'BufWritePre',
     cmd = { 'ConformInfo', 'Format' },
     keys = {
-      lzextras.key2spec({ 'n', 'x' }, '<leader>cf', function()
+      lzextras.key2spec('n', '<leader>cf', function()
         require('conform').format({ async = true })
       end, { desc = '[C]ode [F]ormat' }),
+      -- visual goes through :Format: conform's own visual-range detection ends one
+      -- char short of the line, so range formatters (stylua) skip the last line
+      lzextras.key2spec('x', '<leader>cf', ':Format<CR>', { desc = '[C]ode [F]ormat selection', silent = true }),
     },
     after = function()
       -- Nix-provided { ft = { formatter, ... } } (_lang-defs.nix)

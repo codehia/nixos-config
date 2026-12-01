@@ -4,8 +4,12 @@
 
 local M = {}
 
--- LSP on_attach — keymaps, inlay hints, navic, document highlights
-M.on_attach = function(client, bufnr)
+-- Buffer-local LSP setup — keymaps, inlay hints, document highlights.
+-- Runs from an LspAttach autocmd rather than vim.lsp.config('*', { on_attach }):
+-- nvim-lspconfig's per-server configs (ts_ls, basedpyright, texlab, clangd,
+-- rust_analyzer) define their own on_attach, which would replace a '*' one
+-- (:h lsp-config-merge). navic attaches itself via lsp.auto_attach (plugins/ui.lua).
+local function on_attach(client, bufnr)
   local map = function(keys, func, desc, mode)
     mode = mode or 'n'
     vim.keymap.set(mode, keys, func, { buffer = bufnr, desc = 'LSP: ' .. desc })
@@ -69,17 +73,17 @@ M.on_attach = function(client, bufnr)
       end,
     })
   end
-
-  -- Attach navic for breadcrumbs
-  local has_navic, navic = pcall(require, 'nvim-navic')
-  if has_navic and client and client.server_capabilities.documentSymbolProvider then
-    navic.attach(client, bufnr)
-  end
 end
 
--- Native Neovim 0.12 LSP setup
+-- Native Neovim 0.12 LSP setup. Server defaults (cmd, filetypes, root markers,
+-- ...) come from nvim-lspconfig's lsp/*.lua; only overrides are listed here.
 M.setup = function()
-  vim.lsp.config('*', { on_attach = M.on_attach })
+  vim.api.nvim_create_autocmd('LspAttach', {
+    group = vim.api.nvim_create_augroup('lsp-attach', { clear = true }),
+    callback = function(args)
+      on_attach(vim.lsp.get_client_by_id(args.data.client_id), args.buf)
+    end,
+  })
 
   -- Built-in LSP features (no-op for servers that don't support them)
   vim.lsp.linked_editing_range.enable()
@@ -90,7 +94,7 @@ M.setup = function()
   vim.lsp.document_color.enable(false)
 
   vim.diagnostic.config({
-    float = { border = 'rounded', source = true },
+    float = { source = true }, -- border comes from vim.o.winborder
     signs = {
       text = {
         [vim.diagnostic.severity.ERROR] = '✘',
@@ -101,25 +105,12 @@ M.setup = function()
     },
   })
 
+  -- runtime/vim globals for nvim config files come from lazydev (plugins/coding.lua)
   vim.lsp.config('lua_ls', {
-    cmd = { 'lua-language-server' },
-    filetypes = { 'lua' },
-    root_markers = { '.luarc.json', '.luarc.jsonc', '.stylua.toml', 'stylua.toml', '.git' },
-    settings = {
-      Lua = {
-        runtime = { version = 'LuaJIT' },
-        formatters = { ignoreComments = true },
-        signatureHelp = { enabled = true },
-        diagnostics = { globals = { 'vim' }, disable = { 'missing-fields' } },
-        telemetry = { enabled = false },
-      },
-    },
+    settings = { Lua = { diagnostics = { disable = { 'missing-fields' } } } },
   })
 
   vim.lsp.config('nixd', {
-    cmd = { 'nixd' },
-    filetypes = { 'nix' },
-    root_markers = { 'flake.nix', '.git' },
     settings = {
       nixd = {
         nixpkgs = { expr = nix_info('nixdExtras', 'nixpkgs') or 'import <nixpkgs> {}' },
@@ -130,81 +121,24 @@ M.setup = function()
   })
 
   vim.lsp.config('basedpyright', {
-    cmd = { 'basedpyright-langserver', '--stdio' },
-    filetypes = { 'python' },
-    root_markers = { 'pyproject.toml', 'setup.py', 'setup.cfg', 'requirements.txt', '.git' },
-    settings = {
-      basedpyright = {
-        analysis = {
-          typeCheckingMode = 'basic',
-          autoSearchPaths = true,
-          useLibraryCodeForTypes = true,
-          diagnosticMode = 'openFilesOnly',
-        },
-      },
-    },
-  })
-
-  vim.lsp.config('ts_ls', {
-    cmd = { 'typescript-language-server', '--stdio' },
-    filetypes = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact' },
-    root_markers = { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' },
-  })
-
-  -- KNOWN BROKEN: nixpkgs astro-language-server 2.16.7 crashes on startup with
-  -- "Cannot find module 'typescript'" (packaging bug, independent of the project's
-  -- node_modules). Left as-is until fixed upstream:
-  -- https://github.com/NixOS/nixpkgs/issues/528614
-  vim.lsp.config('astro', {
-    cmd = { 'astro-ls', '--stdio' },
-    filetypes = { 'astro' },
-    root_markers = { 'package.json', 'tsconfig.json', 'jsconfig.json', '.git' },
-    init_options = { typescript = {} },
-  })
-
-  vim.lsp.config('gopls', {
-    cmd = { 'gopls' },
-    filetypes = { 'go', 'gomod', 'gowork', 'gotmpl' },
-    root_markers = { 'go.mod', 'go.work', '.git' },
+    settings = { basedpyright = { analysis = { typeCheckingMode = 'basic' } } },
   })
 
   vim.lsp.config('rust_analyzer', {
-    cmd = { 'rust-analyzer' },
-    filetypes = { 'rust' },
-    root_markers = { 'Cargo.toml', 'Cargo.lock', '.git' },
-    settings = {
-      ['rust-analyzer'] = {
-        check = { command = 'clippy' },
-      },
-    },
+    settings = { ['rust-analyzer'] = { check = { command = 'clippy' } } },
   })
 
   vim.lsp.config('texlab', {
-    cmd = { 'texlab' },
-    filetypes = { 'tex', 'plaintex', 'bib' },
-    root_markers = { '.latexmkrc', '.texlabroot', 'texlabroot', 'Tectonic.toml', '.git' },
     settings = {
       texlab = {
-        build = {
-          executable = 'latexrun',
-          args = { '%f' },
-          onSave = false,
-          forwardSearchAfter = false,
-        },
-        chktex = { onOpenAndSave = true, onEdit = false },
+        build = { executable = 'latexrun', args = { '%f' } },
+        chktex = { onOpenAndSave = true },
       },
     },
-  })
-
-  vim.lsp.config('clangd', {
-    cmd = { 'clangd', '--background-index', '--clang-tidy' },
-    filetypes = { 'c', 'cpp' },
-    root_markers = { 'compile_commands.json', 'compile_flags.txt', '.clangd', '.git' },
   })
 
   vim.lsp.config('qmlls', {
     cmd = { 'qmlls', '-E' }, -- -E: imports from QML_IMPORT_PATH (set per project, e.g. devenv)
-    filetypes = { 'qml', 'qmljs' },
     root_markers = { '.qmlls.ini', 'plugin.json', 'CMakeLists.txt', '.git' },
     -- qmlls 6.12 sends broken semanticTokens/full/delta edits; force full requests
     on_init = function(client)
@@ -220,6 +154,10 @@ M.setup = function()
     'nixd',
     'basedpyright',
     'ts_ls',
+    -- KNOWN BROKEN: nixpkgs astro-language-server 2.16.7 crashes on startup with
+    -- "Cannot find module 'typescript'" (packaging bug, independent of the project's
+    -- node_modules). Left as-is until fixed upstream:
+    -- https://github.com/NixOS/nixpkgs/issues/528614
     'astro',
     'gopls',
     'rust_analyzer',
