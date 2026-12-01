@@ -95,6 +95,12 @@ M.setup = function()
 
   vim.diagnostic.config({
     float = { source = true }, -- border comes from vim.o.winborder
+    -- default [d / ]d (with counts) open the float after jumping
+    jump = {
+      on_jump = function(_, bufnr)
+        vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
+      end,
+    },
     signs = {
       text = {
         [vim.diagnostic.severity.ERROR] = '✘',

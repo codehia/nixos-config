@@ -35,16 +35,8 @@ vim.keymap.set('n', 'N', scroll_centered('N', 'zvzz'), { desc = 'Previous Search
 vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 
--- Diagnostic keymaps
-local function jump_float(_, bufnr)
-  vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
-end
-vim.keymap.set('n', '[d', function()
-  vim.diagnostic.jump({ count = -1, on_jump = jump_float })
-end, { desc = 'Go to previous [D]iagnostic message' })
-vim.keymap.set('n', ']d', function()
-  vim.diagnostic.jump({ count = 1, on_jump = jump_float })
-end, { desc = 'Go to next [D]iagnostic message' })
+-- Diagnostic keymaps ([d / ]d are Neovim defaults; float-on-jump is set via
+-- vim.diagnostic.config({ jump = ... }) in config/lsp.lua)
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [E]rror messages' })
 
 -- Window navigation
@@ -60,38 +52,14 @@ vim.keymap.set('n', '<M-j>', '<cmd>resize -3<cr>', { desc = 'Shorten window' })
 vim.keymap.set('n', '<M-k>', '<cmd>resize +3<cr>', { desc = 'Heighten window' })
 
 -- Buffer navigation
-vim.keymap.set('n', '[b', '<cmd>bprevious<cr>', { desc = 'Prev Buffer' })
-vim.keymap.set('n', ']b', '<cmd>bnext<cr>', { desc = 'Next Buffer' })
 vim.keymap.set('n', '<S-h>', ':bprevious<CR>', { desc = 'Previous buffer', silent = true })
 vim.keymap.set('n', '<S-l>', ':bnext<CR>', { desc = 'Next buffer', silent = true })
 vim.keymap.set('n', '<leader>bb', '<cmd>e #<cr>', { desc = 'Switch to Other Buffer' })
 vim.keymap.set('n', '<leader>bd', '<cmd>bdelete<cr>', { desc = 'Delete Buffer' })
 
--- Quickfix navigation
-vim.keymap.set('n', '[q', vim.cmd.cprev, { desc = 'Previous Quickfix' })
-vim.keymap.set('n', ']q', vim.cmd.cnext, { desc = 'Next Quickfix' })
-
--- Clipboard keybindings
-vim.keymap.set({ 'v', 'x', 'n' }, '<leader>y', '"+y', { noremap = true, silent = true, desc = 'Yank to clipboard' })
-vim.keymap.set(
-  { 'n', 'v', 'x' },
-  '<leader>Y',
-  '"+yy',
-  { noremap = true, silent = true, desc = 'Yank line to clipboard' }
-)
-vim.keymap.set({ 'n', 'v', 'x' }, '<leader>p', '"+p', { noremap = true, silent = true, desc = 'Paste from clipboard' })
-vim.keymap.set(
-  'i',
-  '<C-p>',
-  '<C-r><C-p>+',
-  { noremap = true, silent = true, desc = 'Paste from clipboard from within insert mode' }
-)
-vim.keymap.set(
-  'x',
-  '<leader>P',
-  '"_dP',
-  { noremap = true, silent = true, desc = 'Paste over selection without erasing unnamed register' }
-)
+-- [b ]b [q ]q are Neovim defaults. y/p already use the system clipboard
+-- (clipboard=unnamedplus); Visual P pastes without overwriting the register.
+vim.keymap.set('i', '<C-p>', '<C-r><C-p>+', { silent = true, desc = 'Paste from clipboard from within insert mode' })
 
 -- Clear search highlight
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
