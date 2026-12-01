@@ -268,12 +268,11 @@ return {
             gitsigns.reset_hunk({ vim.fn.line('.'), vim.fn.line('v') })
           end, { desc = 'reset git hunk' })
           map('n', '<leader>gS', gitsigns.stage_buffer, { desc = 'git [S]tage buffer' })
-          map('n', '<leader>gu', gitsigns.undo_stage_hunk, { desc = 'git [u]ndo stage hunk' })
           map('n', '<leader>gR', gitsigns.reset_buffer, { desc = 'git [R]eset buffer' })
           map('n', '<leader>gp', gitsigns.preview_hunk, { desc = 'git [p]review hunk' })
           map('n', '<leader>gb', gitsigns.blame_line, { desc = 'git [b]lame line' })
           map('n', '<leader>gt', gitsigns.toggle_current_line_blame, { desc = 'git [t]oggle line blame' })
-          map('n', '<leader>gT', gitsigns.toggle_deleted, { desc = 'git [T]oggle show deleted' })
+          map('n', '<leader>gT', gitsigns.preview_hunk_inline, { desc = 'git preview hunk inline' })
         end,
       })
     end,
