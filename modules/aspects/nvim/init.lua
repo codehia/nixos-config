@@ -3,7 +3,6 @@ vim.loader.enable()
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- NIX INFO HELPER (replaces nixCats API)
 local _nix = require(vim.g.nix_info_plugin_name)
 _G.nix_info = function(...)
   return _nix(nil, 'info', ...)
@@ -14,8 +13,6 @@ require('config.options')
 require('config.keymaps')
 require('config.autocmds')
 require('config.highlights')
-
--- LSP (native Neovim 0.11)
 require('config.lsp').setup()
 
 -- lzextras.mod_dir_to_spec auto-discovers all files under lua/plugins/ and generates
