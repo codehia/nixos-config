@@ -2,6 +2,13 @@
 -- OPTIONS
 -- =============================================================================
 
+-- Don't let Python/Go/Rust ftplugins create buffer-local ]] [[ ]m [m maps; the
+-- treesitter-textobjects maps (plugins/editor.lua) then work in every language.
+-- (:h ft-python-plugin; guards in $VIMRUNTIME/ftplugin/{python,go,rust}.vim)
+vim.g.no_python_maps = true
+vim.g.no_go_maps = true
+vim.g.no_rust_maps = true
+
 -- Nerd font available (read by mini.statusline for icons)
 vim.g.have_nerd_font = true
 
