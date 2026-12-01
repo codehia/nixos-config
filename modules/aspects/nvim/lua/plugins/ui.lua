@@ -33,6 +33,9 @@ return {
           hl.GitSignsDelete = { fg = c.git.delete, bold = true }
           hl.GitSignsTopdelete = { fg = c.git.delete, bold = true }
           hl.GitSignsChangedelete = { fg = c.git.change, bold = true }
+          -- custom mini.statusline sections (plugins/mini.lua)
+          hl.MiniStatuslineMacro = { fg = c.orange, bg = c.bg_highlight, bold = true }
+          hl.MiniStatuslineSearch = { fg = c.bg, bg = c.orange }
         end,
       })
       vim.cmd.colorscheme('tokyonight')
@@ -96,7 +99,6 @@ return {
         { '<leader>w', group = '[W]orkspace' },
         { '<leader>x', group = 'Diagnostics/Quickfi[x]' },
         { '<leader>m', group = '[M]arkview' },
-        { '<leader>o', group = '[O]bsidian' },
         { '<leader>z', group = '[Z]en' },
       })
     end,

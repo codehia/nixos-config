@@ -39,24 +39,19 @@ return {
     local statusline = require('mini.statusline')
     statusline.setup({ use_icons = vim.g.have_nerd_font })
 
-    -- Custom highlight groups (Catppuccin Mocha)
-    vim.api.nvim_set_hl(0, 'MiniStatuslineMacro', { fg = '#fab387', bg = '#313244', bold = true })
-    vim.api.nvim_set_hl(0, 'MiniStatuslineSearch', { fg = '#1e1e2e', bg = '#fab387' })
+    -- MiniStatuslineMacro / MiniStatuslineSearch colours live in tokyonight's
+    -- on_highlights (plugins/ui.lua) so they survive :colorscheme reloads.
 
     local function section_macro()
       local reg = vim.fn.reg_recording()
       return reg ~= '' and ('@' .. reg) or ''
     end
 
+    -- Use mini.statusline's built-in section: it handles searchcount() returning {}
+    -- (no previous pattern), errors from partial patterns (e.g. E54), and timeouts.
     local function section_search()
-      if vim.v.hlsearch ~= 1 then
-        return ''
-      end
-      local s = vim.fn.searchcount({ maxcount = 0 })
-      if s.total == 0 then
-        return ''
-      end
-      return ('[%d/%d]'):format(s.current, s.total)
+      local s = statusline.section_searchcount({ trunc_width = 0 })
+      return s ~= '' and ('[%s]'):format(s) or ''
     end
 
     statusline.active = function()
@@ -95,6 +90,10 @@ return {
     -- Mini.ai for better text objects
     require('mini.ai').setup({
       n_lines = 500,
+      -- 'cover' (upstream-recommended): never pick a same-line "next" match over an
+      -- enclosing multi-line one; use iN(/aN( and il(/al( for next/last explicitly.
+      -- https://github.com/nvim-mini/mini.nvim/issues/2537
+      search_method = 'cover',
       -- an/in are nvim 0.12 built-in incremental selection; keep them free
       mappings = { around_next = 'aN', inside_next = 'iN' },
     })
