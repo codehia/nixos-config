@@ -121,42 +121,22 @@ return {
   -- ---------------------------------------------------------------------------
   {
     'nvim-treesitter',
-    event = 'BufReadPost',
-    -- other plugins (e.g. markview's healthcheck) probe via require('nvim-treesitter')
-    on_require = { 'nvim-treesitter' },
+    -- upstream README: "This plugin does not support lazy-loading."
+    lazy = false,
     -- main-branch rewrite (nixpkgs 26.05+): the configs module and its setup()
     -- API are gone. Highlighting/folds are native Neovim features enabled per
     -- buffer; the plugin only ships queries, parser management and indentexpr.
+    -- Fold options live in config/options.lua (vim.treesitter.foldexpr is core).
     after = function()
-      local function attach(buf, ft)
-        local lang = vim.treesitter.language.get_lang(ft)
-        if not lang or not pcall(vim.treesitter.start, buf, lang) then
-          return
-        end
-        -- indentexpr is the plugin's (experimental) replacement for indent.enable
-        vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-      end
-
       vim.api.nvim_create_autocmd('FileType', {
         group = vim.api.nvim_create_augroup('treesitter-attach', { clear = true }),
         callback = function(args)
-          attach(args.buf, args.match)
+          if pcall(vim.treesitter.start, args.buf) then
+            -- indentexpr is the plugin's (experimental) replacement for indent.enable
+            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end,
       })
-
-      -- The buffer that triggered this load may have fired FileType already
-      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.api.nvim_buf_is_loaded(buf) and vim.bo[buf].filetype ~= '' then
-          attach(buf, vim.bo[buf].filetype)
-        end
-      end
-
-      -- Set fold method after treesitter loads to avoid E490 race condition
-      -- (setting foldmethod=expr globally before treesitter is ready triggers E490)
-      vim.opt.foldmethod = 'expr'
-      vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
-      vim.opt.foldtext = ''
-      vim.opt.foldnestmax = 3
     end,
   },
 
@@ -208,30 +188,6 @@ return {
       vim.keymap.set('n', '<M-H>', function()
         require('nvim-treesitter-textobjects.swap').swap_previous('@parameter.inner')
       end)
-    end,
-  },
-
-  -- ---------------------------------------------------------------------------
-  -- Rainbow delimiters — bracket colors per nesting depth (treesitter-based)
-  -- pname: rainbow-delimiters.nvim
-  -- ---------------------------------------------------------------------------
-  {
-    'rainbow-delimiters.nvim',
-    event = 'BufReadPost',
-    -- the plugin's own FileType autocmd handles future buffers; the buffer
-    -- that triggered this lazy load fired FileType already, so attach manually
-    after = function()
-      local config = require('rainbow-delimiters.config')
-      local lib = require('rainbow-delimiters.lib')
-      for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        local ft = vim.bo[buf].filetype
-        if vim.api.nvim_buf_is_loaded(buf) and ft ~= '' then
-          local lang = vim.treesitter.language.get_lang(ft)
-          if lang and config.enabled_for(lang) and config.enabled_when(buf) then
-            lib.attach(buf)
-          end
-        end
-      end
     end,
   },
 
@@ -352,7 +308,9 @@ return {
   -- ---------------------------------------------------------------------------
   {
     'oil.nvim',
-    event = 'DeferredUIEnter',
+    -- upstream README: lazy loading is not recommended (tricky to get right);
+    -- eager load also lets oil, not netrw, handle `nvim .`
+    lazy = false,
     after = function()
       require('oil').setup({
         default_file_explorer = true,

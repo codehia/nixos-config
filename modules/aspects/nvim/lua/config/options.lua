@@ -85,15 +85,14 @@ vim.opt.fillchars = {
 -- True color support
 vim.o.termguicolors = true
 
--- Disable netrw (oil replaces it)
-vim.g.netrw_liststyle = 0
-vim.g.netrw_banner = 0
-
 -- Disable wrapping by default
 vim.wo.wrap = false
 
--- Fold settings (foldmethod/foldexpr set in treesitter after hook to avoid
--- the race condition where expr folds are evaluated before treesitter loads)
+-- Fold settings (treesitter folds; vim.treesitter.foldexpr is built into Neovim)
+vim.opt.foldmethod = 'expr'
+vim.opt.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+vim.opt.foldtext = ''
+vim.opt.foldnestmax = 3
 vim.opt.foldcolumn = '0'
 vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = 99

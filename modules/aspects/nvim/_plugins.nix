@@ -34,7 +34,7 @@ with pkgs.vimPlugins;
   };
   lspconfig = {
     data = nvim-lspconfig;
-    lazy = true;
+    lazy = false; # lsp/*.lua server defaults must be on 'runtimepath'
   };
   blink-cmp = {
     data = blink-cmp;
@@ -171,7 +171,7 @@ with pkgs.vimPlugins;
   };
   rainbow-delimiters = {
     data = rainbow-delimiters-nvim;
-    lazy = true;
+    lazy = false; # its plugin/ file attaches on FileType itself
   };
   rulebook = {
     data = rulebookPlugin;
