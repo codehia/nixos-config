@@ -56,10 +56,6 @@ with pkgs.vimPlugins;
     data = indent-blankline-nvim;
     lazy = true;
   };
-  dressing = {
-    data = dressing-nvim;
-    lazy = true;
-  };
   gitsigns = {
     data = gitsigns-nvim;
     lazy = true;

@@ -55,6 +55,7 @@ return {
         quickfile = { enabled = true },
         lazygit = { enabled = true },
         git = { enabled = true },
+        input = {}, -- vim.ui.input (replaces archived dressing.nvim)
       })
 
       -- Zen: snacks.zen (dims inactive code via snacks.dim by default)
@@ -100,26 +101,6 @@ return {
         { '<leader>x', group = 'Diagnostics/Quickfi[x]' },
         { '<leader>m', group = '[M]arkview' },
         { '<leader>z', group = '[Z]en' },
-      })
-    end,
-  },
-
-  -- ---------------------------------------------------------------------------
-  -- Dressing — better vim.ui.select and vim.ui.input
-  -- ---------------------------------------------------------------------------
-  {
-    'dressing.nvim',
-    lazy = false,
-    after = function()
-      require('dressing').setup({
-        input = {
-          border = 'rounded',
-        },
-        select = {
-          builtin = {
-            border = 'rounded',
-          },
-        },
       })
     end,
   },
