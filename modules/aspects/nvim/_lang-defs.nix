@@ -162,6 +162,8 @@
       rust-analyzer
       rustfmt
       clippy
+      rustc # lspconfig's rust_analyzer root_dir calls `rustc --print sysroot`
+      cargo
     ];
     formatters = {
       rust = [ "rustfmt" ];
