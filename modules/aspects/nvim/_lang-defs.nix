@@ -1,4 +1,4 @@
-# Per-language definitions: packages, formatters (fast/slow), and linters.
+# Per-language definitions: packages, formatters, and linters.
 # Consumed by nvim.nix to compose extraPackages and expose metadata to Lua.
 { pkgs }:
 {
@@ -23,12 +23,9 @@
       actionlint
     ];
     formatters = {
-      fast = {
-        sh = [ "shfmt" ];
-        markdown = [ "markdownlint" ];
-        htmldjango = [ "djlint" ];
-      };
-      slow = { };
+      sh = [ "shfmt" ];
+      markdown = [ "markdownlint" ];
+      htmldjango = [ "djlint" ];
     };
     linters = {
       htmldjango = [ "djlint" ];
@@ -52,10 +49,7 @@
       luajitPackages.luacheck
     ];
     formatters = {
-      fast = {
-        lua = [ "stylua" ];
-      };
-      slow = { };
+      lua = [ "stylua" ];
     };
     linters = {
       # both config-gated in coding.lua; first with a config wins
@@ -74,10 +68,7 @@
       deadnix
     ];
     formatters = {
-      fast = {
-        nix = [ "nixfmt" ];
-      };
-      slow = { };
+      nix = [ "nixfmt" ];
     };
     linters = {
       nix = [
@@ -93,13 +84,10 @@
       ruff
     ];
     formatters = {
-      fast = {
-        python = [
-          "ruff_organize_imports"
-          "ruff_format"
-        ];
-      };
-      slow = { };
+      python = [
+        "ruff_organize_imports"
+        "ruff_format"
+      ];
     };
     linters = {
       python = [ "ruff" ];
@@ -114,27 +102,24 @@
       biome
     ];
     formatters = {
-      fast = {
-        javascript = [
-          "biome"
-          "prettier"
-        ];
-        typescript = [
-          "biome"
-          "prettier"
-        ];
-        javascriptreact = [
-          "biome"
-          "prettier"
-        ];
-        typescriptreact = [
-          "biome"
-          "prettier"
-        ];
-        json = [ "prettier" ];
-        yaml = [ "prettier" ];
-      };
-      slow = { };
+      javascript = [
+        "biome"
+        "prettier"
+      ];
+      typescript = [
+        "biome"
+        "prettier"
+      ];
+      javascriptreact = [
+        "biome"
+        "prettier"
+      ];
+      typescriptreact = [
+        "biome"
+        "prettier"
+      ];
+      json = [ "prettier" ];
+      yaml = [ "prettier" ];
     };
     linters = {
       javascript = [
@@ -165,10 +150,7 @@
       go
     ];
     formatters = {
-      fast = {
-        go = [ "gofumpt" ];
-      };
-      slow = { };
+      go = [ "gofumpt" ];
     };
     linters = {
       go = [ "golangcilint" ];
@@ -182,14 +164,9 @@
       clippy
     ];
     formatters = {
-      fast = {
-        rust = [ "rustfmt" ];
-      };
-      slow = { };
+      rust = [ "rustfmt" ];
     };
-    linters = {
-      rust = [ "clippy" ];
-    };
+    linters = { }; # rust-analyzer runs clippy on save (check.command in lsp.lua)
   };
 
   astro = {
@@ -197,13 +174,10 @@
       astro-language-server
     ];
     formatters = {
-      fast = {
-        astro = [
-          "biome"
-          "prettier"
-        ];
-      };
-      slow = { };
+      astro = [
+        "biome"
+        "prettier"
+      ];
     };
     linters = { };
   };
@@ -216,10 +190,7 @@
       bibtex-tidy
     ];
     formatters = {
-      fast = {
-        bib = [ "bibtex-tidy" ];
-      };
-      slow = { };
+      bib = [ "bibtex-tidy" ];
     };
     linters = { };
   };
@@ -229,11 +200,8 @@
       clang-tools # clangd, clang-format, clang-tidy
     ];
     formatters = {
-      fast = {
-        c = [ "clang-format" ];
-        cpp = [ "clang-format" ];
-      };
-      slow = { };
+      c = [ "clang-format" ];
+      cpp = [ "clang-format" ];
     };
     linters = { }; # clangd runs clang-tidy diagnostics itself
   };
@@ -243,10 +211,7 @@
       kdePackages.qtdeclarative # qmlls, qmlformat, qmllint
     ];
     formatters = {
-      fast = {
-        qml = [ "qmlformat" ];
-      };
-      slow = { };
+      qml = [ "qmlformat" ];
     };
     linters = { }; # qmlls already reports qmllint diagnostics
   };
@@ -255,10 +220,7 @@
     packages = with pkgs; [
       mitscheme # conjure's default scheme REPL (client/scheme/stdio)
     ];
-    formatters = {
-      fast = { };
-      slow = { };
-    };
+    formatters = { };
     linters = { };
   };
 }

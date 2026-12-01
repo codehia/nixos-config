@@ -75,11 +75,6 @@ M.on_attach = function(client, bufnr)
   if has_navic and client and client.server_capabilities.documentSymbolProvider then
     navic.attach(client, bufnr)
   end
-
-  -- Format command
-  vim.api.nvim_buf_create_user_command(bufnr, 'Format', function(_)
-    vim.lsp.buf.format()
-  end, { desc = 'Format current buffer with LSP' })
 end
 
 -- Native Neovim 0.12 LSP setup
@@ -156,6 +151,10 @@ M.setup = function()
     root_markers = { 'tsconfig.json', 'jsconfig.json', 'package.json', '.git' },
   })
 
+  -- KNOWN BROKEN: nixpkgs astro-language-server 2.16.7 crashes on startup with
+  -- "Cannot find module 'typescript'" (packaging bug, independent of the project's
+  -- node_modules). Left as-is until fixed upstream:
+  -- https://github.com/NixOS/nixpkgs/issues/528614
   vim.lsp.config('astro', {
     cmd = { 'astro-ls', '--stdio' },
     filetypes = { 'astro' },
@@ -175,7 +174,7 @@ M.setup = function()
     root_markers = { 'Cargo.toml', 'Cargo.lock', '.git' },
     settings = {
       ['rust-analyzer'] = {
-        checkOnSave = { command = 'clippy' },
+        check = { command = 'clippy' },
       },
     },
   })

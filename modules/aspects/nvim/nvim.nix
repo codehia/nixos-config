@@ -19,15 +19,10 @@ let
       # Collect packages from all enabled languages
       runtimePkgs = lib.concatMap (l: langDefs.${l}.packages) enabledLangs;
 
-      # Merge formatter maps (fast and slow) across enabled languages
-      mergeFmtMaps =
-        speed:
-        lib.foldl' (
-          acc: l: lib.recursiveUpdate acc (langDefs.${l}.formatters.${speed} or { })
-        ) { } enabledLangs;
-
-      fastFormatters = mergeFmtMaps "fast";
-      slowFormatters = mergeFmtMaps "slow";
+      # Merge formatter maps across enabled languages
+      formatters = lib.foldl' (
+        acc: l: lib.recursiveUpdate acc (langDefs.${l}.formatters or { })
+      ) { } enabledLangs;
 
       # Merge linter maps across enabled languages
       linters = lib.foldl' (
@@ -65,11 +60,7 @@ let
               };
               info = {
                 nixdExtras.nixpkgs = "import ${pkgs.path} {}";
-                formatters = {
-                  fast = fastFormatters;
-                  slow = slowFormatters;
-                };
-                inherit linters;
+                inherit formatters linters;
               };
               settings = {
                 aliases = [ "vim" ];

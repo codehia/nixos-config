@@ -187,41 +187,30 @@ return {
   -- ---------------------------------------------------------------------------
   {
     'conform.nvim',
+    -- keys/cmd make <leader>cf and :Format exist before the first save
+    -- (conform's "Lazy loading with lazy.nvim" recipe)
     event = 'BufWritePre',
+    cmd = { 'ConformInfo', 'Format' },
+    keys = {
+      lzextras.key2spec({ 'n', 'x' }, '<leader>cf', function()
+        require('conform').format({ async = true })
+      end, { desc = '[C]ode [F]ormat' }),
+    },
     after = function()
-      local fmt = require('config.format')
-
-      -- Build formatters_by_ft from Nix-provided fast + slow metadata
-      local formatters_by_ft = {}
-      local fast_info = nix_info('formatters', 'fast')
-      local slow_info = nix_info('formatters', 'slow')
-
-      if type(fast_info) == 'table' then
-        for ft, fmts in pairs(fast_info) do
-          formatters_by_ft[ft] = formatters_by_ft[ft] or {}
-          for _, f in ipairs(fmts) do
-            table.insert(formatters_by_ft[ft], f)
-          end
-        end
-      end
-      if type(slow_info) == 'table' then
-        for ft, fmts in pairs(slow_info) do
-          formatters_by_ft[ft] = formatters_by_ft[ft] or {}
-          for _, f in ipairs(fmts) do
-            table.insert(formatters_by_ft[ft], f)
-          end
+      -- Nix-provided { ft = { formatter, ... } } (_lang-defs.nix)
+      local formatters_by_ft = vim.deepcopy(nix_info('formatters') or {})
+      -- biome only runs in projects with a biome.json (require_cwd below);
+      -- otherwise fall through to prettier. Never run both.
+      for _, ft in ipairs({ 'javascript', 'typescript', 'javascriptreact', 'typescriptreact', 'astro' }) do
+        if formatters_by_ft[ft] then
+          formatters_by_ft[ft].stop_after_first = true
         end
       end
 
       require('conform').setup({
         notify_on_error = false,
-        format_on_save = function(bufnr)
-          fmt.format_fast(bufnr)
-          return nil -- handled by dispatcher
-        end,
-        format_after_save = function(bufnr)
-          return fmt.format_after_save(bufnr)
-        end,
+        default_format_opts = { lsp_format = 'fallback' },
+        format_on_save = { timeout_ms = 500 },
         formatters_by_ft = formatters_by_ft,
         formatters = {
           biome = { require_cwd = true },
@@ -230,15 +219,15 @@ return {
         },
       })
 
-      -- <leader>cf: run all formatters (fast sync + slow async)
-      vim.keymap.set('n', '<leader>cf', function()
-        fmt.format_all()
-      end, { desc = '[C]ode [F]ormat (all)' })
-
-      -- <leader>cF: run only slow formatters (async)
-      vim.keymap.set('n', '<leader>cF', function()
-        fmt.format_slow()
-      end, { desc = '[C]ode [F]ormat (slow)' })
+      -- conform recipe "Format command" (supports a range)
+      vim.api.nvim_create_user_command('Format', function(args)
+        local range = nil
+        if args.count ~= -1 then
+          local end_line = vim.api.nvim_buf_get_lines(0, args.line2 - 1, args.line2, true)[1]
+          range = { start = { args.line1, 0 }, ['end'] = { args.line2, end_line:len() } }
+        end
+        require('conform').format({ async = true, range = range })
+      end, { range = true, desc = 'Format buffer or range (conform)' })
     end,
   },
 
