@@ -8,7 +8,6 @@
       git
       ripgrep
       fd
-      fzf
       fortune
       cowsay
       universal-ctags

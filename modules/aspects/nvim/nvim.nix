@@ -68,8 +68,8 @@ let
                 block_normal_config = true;
               };
               hosts = {
-                python3.nvim-host.enable = true;
-                node.nvim-host.enable = true;
+                python3.nvim-host.enable = false; # no Python remote plugins installed
+                node.nvim-host.enable = false; # no Node remote plugins installed
               };
             }
           )
