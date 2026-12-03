@@ -23,6 +23,7 @@
             httpie-desktop
             beekeeper-studio
             devenv
+            remmina
           ]);
       };
   };

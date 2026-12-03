@@ -28,6 +28,22 @@
         den.aspects.desktop-host
         den.aspects.rtsx-card-reader
       ];
+
+      # Work chat/mail at login via XDG autostart (packages come from den.aspects.work).
+      provides.soumya.homeManager =
+        { config, ... }:
+        let
+          apps = "${config.home.profileDirectory}/share/applications";
+        in
+        {
+          xdg.autostart = {
+            enable = true;
+            entries = [
+              "${apps}/tutanota-desktop.desktop"
+              "${apps}/com.github.dagmoller.whatsapp-electron.desktop"
+            ];
+          };
+        };
     };
   };
 }
