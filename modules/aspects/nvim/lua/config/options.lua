@@ -26,8 +26,10 @@ vim.o.splitbelow = true
 vim.o.cursorline = true
 
 -- Indent and wrapping
-vim.opt.cpoptions:append('I')
 vim.o.expandtab = true
+vim.o.shiftwidth = 2
+vim.o.tabstop = 2
+vim.o.cinoptions = 'L0' -- C/C++: don't pull `std:` to column 0
 vim.o.breakindent = true
 
 -- Save undo history

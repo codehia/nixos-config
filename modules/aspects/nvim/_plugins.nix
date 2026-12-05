@@ -28,10 +28,6 @@ with pkgs.vimPlugins;
     data = mini-nvim;
     lazy = true;
   };
-  vim-sleuth = {
-    data = vim-sleuth;
-    lazy = false;
-  };
   lspconfig = {
     data = nvim-lspconfig;
     lazy = false; # lsp/*.lua server defaults must be on 'runtimepath'

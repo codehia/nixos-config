@@ -43,16 +43,6 @@ vim.api.nvim_create_autocmd({ 'VimResized' }, {
   end,
 })
 
--- Go: use tabs (gofmt standard)
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = { 'go', 'gomod' },
-  callback = function()
-    vim.bo.tabstop = 4 -- go/gomod ftplugins already set noexpandtab
-    vim.bo.shiftwidth = 4
-  end,
-  desc = 'Go: tabs with width 4',
-})
-
 -- Go to last loc when opening a buffer
 vim.api.nvim_create_autocmd('BufReadPost', {
   callback = function(event)

@@ -114,16 +114,13 @@ return {
     lazy = false,
     -- main-branch rewrite (nixpkgs 26.05+): the configs module and its setup()
     -- API are gone. Highlighting/folds are native Neovim features enabled per
-    -- buffer; the plugin only ships queries, parser management and indentexpr.
+    -- buffer; the plugin only ships queries and parser management.
     -- Fold options live in config/options.lua (vim.treesitter.foldexpr is core).
     after = function()
       vim.api.nvim_create_autocmd('FileType', {
         group = vim.api.nvim_create_augroup('treesitter-attach', { clear = true }),
         callback = function(args)
-          if pcall(vim.treesitter.start, args.buf) then
-            -- indentexpr is the plugin's (experimental) replacement for indent.enable
-            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
-          end
+          pcall(vim.treesitter.start, args.buf)
         end,
       })
     end,
