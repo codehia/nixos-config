@@ -6,7 +6,7 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
   };
-  den.aspects.dev-tools = {
+  den.aspects.claude-code = {
     includes = [ (den.batteries.unfree [ "claude-code" ]) ];
 
     homeManager =

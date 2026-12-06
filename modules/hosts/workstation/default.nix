@@ -18,6 +18,9 @@
       };
     };
 
+    aspects."deus@workstation".includes = [ den.aspects.claude-code ];
+    aspects."soumya@workstation".includes = [ den.aspects.claude-code ];
+
     aspects.workstation = {
       nixos.imports = [
         ./_hardware-configuration.nix
