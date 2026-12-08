@@ -60,6 +60,7 @@ let
               };
               info = {
                 nixdExtras.nixpkgs = "import ${pkgs.path} {}";
+                powershellBundle = "${pkgs.powershell-editor-services}/lib/powershell-editor-services";
                 inherit formatters linters;
               };
               settings = {

@@ -155,6 +155,14 @@ M.setup = function()
     end,
   })
 
+  -- Never reformat on save through these servers: other people's files (format via conform only).
+  for _, server in ipairs({ 'cssls', 'jsonls', 'html' }) do
+    vim.lsp.config(server, { init_options = { provideFormatter = false } })
+  end
+  vim.lsp.config('yamlls', { settings = { yaml = { format = { enable = false } } } })
+
+  vim.lsp.config('powershell_es', { bundle_path = nix_info('powershellBundle') })
+
   vim.lsp.enable({
     'lua_ls',
     'nixd',
@@ -170,6 +178,15 @@ M.setup = function()
     'texlab',
     'clangd',
     'qmlls',
+    'roslyn_ls',
+    'cssls',
+    'jsonls',
+    'html',
+    'tailwindcss',
+    'yamlls',
+    'sqls',
+    'bashls',
+    'powershell_es',
   })
 end
 

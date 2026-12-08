@@ -22,6 +22,9 @@
       djlint
       yamllint
       actionlint
+      yaml-language-server
+      bash-language-server
+      sqls
     ];
     formatters = {
       sh = [ "shfmt" ];
@@ -217,6 +220,30 @@
       qml = [ "qmlformat" ];
     };
     linters = { }; # qmlls already reports qmllint diagnostics
+  };
+
+  csharp = {
+    packages = with pkgs; [ roslyn-ls ]; # Microsoft's server (VS Code C#); handles large solutions
+    formatters = { };
+    linters = { };
+  };
+
+  web = {
+    packages = with pkgs; [
+      vscode-langservers-extracted # cssls, jsonls, html
+      tailwindcss-language-server
+    ];
+    formatters = { };
+    linters = { };
+  };
+
+  powershell = {
+    packages = with pkgs; [
+      powershell # pwsh, runs powershell-editor-services
+      powershell-editor-services
+    ];
+    formatters = { };
+    linters = { };
   };
 
   scheme = {

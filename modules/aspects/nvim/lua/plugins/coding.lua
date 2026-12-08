@@ -206,6 +206,7 @@ return {
         formatters_by_ft = formatters_by_ft,
         formatters = {
           biome = { require_cwd = true },
+          prettier = { require_cwd = true },
           rustfmt = { require_cwd = true },
           djlint = { require_cwd = true },
         },
