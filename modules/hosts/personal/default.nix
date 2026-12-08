@@ -52,7 +52,6 @@
           den.aspects.mullvad
           den.aspects.coolercontrol
           den.aspects.ios-devices
-          den.aspects.kanata
           den.aspects.sensor-log
         ];
       };
