@@ -136,6 +136,7 @@ local SCRATCHPADS = {
   filemanager = { class = 'org.gnome.Nautilus', cmd = 'nautilus' },
   pw = { class = 'bitwarden', cmd = 'bitwarden' },
   slack = { class = 'Slack', cmd = 'slack' },
+  whatsapp = { class = 'whatsapp-electron', cmd = 'whatsapp-electron' },
   ente = { class = 'io.ente.auth', cmd = 'enteauth' },
 }
 
@@ -279,8 +280,6 @@ hl.bind('SUPER + S', exec('menu-tmux'), { description = 'tmux sessions' })
 hl.bind('SUPER + R', exec('menu-nixos'), { description = 'NixOS' })
 hl.bind('SUPER + Escape', exec('menu-kill'), { description = 'Kill process' })
 hl.bind('SUPER + I', exec('menu-notes'), { description = "Notes (today's journal)" })
--- laptop only (dms.nix dms-home.laptop puts it on PATH); a no-op elsewhere
-hl.bind('SUPER + B', exec('battery-charge-toggle'), { description = 'Toggle battery charge limit' })
 
 for i = 1, 5 do
   local n = tostring(i)
@@ -350,6 +349,9 @@ end, { description = 'Scratchpad: Bitwarden' })
 hl.bind('SUPER + SHIFT + S', function()
   toggle_special('slack')
 end, { description = 'Scratchpad: Slack' })
+hl.bind('SUPER + SHIFT + W', function()
+  toggle_special('whatsapp')
+end, { description = 'Scratchpad: WhatsApp' })
 hl.bind('SUPER + SHIFT + E', function()
   toggle_special('ente')
 end, { description = 'Scratchpad: Ente Auth' })

@@ -485,20 +485,25 @@ in
       laptop.homeManager =
         { pkgs, ... }:
         let
-          # On PATH so hyprland.lua (static file) can bind it by name.
-          batteryToggle = pkgs.writeShellScriptBin "battery-charge-toggle" ''
-            current=$(${pkgs.coreutils}/bin/cat /sys/class/power_supply/BAT0/charge_control_end_threshold 2>/dev/null || echo 100)
-            if [ "$current" -le 80 ]; then
-              sudo ${pkgs.tlp}/bin/tlp setcharge BAT0 95 100
-              ${pkgs.libnotify}/bin/notify-send -u normal "Battery" "Full charge (100%)"
-            else
-              sudo ${pkgs.tlp}/bin/tlp setcharge BAT0 75 80
-              ${pkgs.libnotify}/bin/notify-send -u normal "Battery" "Health mode (80%)"
-            fi
-          '';
+          # Same shape as dmenu-menus.nix, but laptop-only (needs BAT0).
+          batteryMenu = pkgs.writeShellApplication {
+            name = "menu-battery";
+            runtimeInputs = with pkgs; [
+              coreutils
+              libnotify
+            ];
+            text = builtins.readFile ./menus/battery.sh;
+          };
         in
         {
-          home.packages = [ batteryToggle ];
+          home.packages = [ batteryMenu ];
+          xdg.desktopEntries.menu-battery = {
+            name = "Battery";
+            comment = "Health mode or full charge";
+            icon = "battery";
+            exec = "menu-battery";
+            terminal = false;
+          };
 
           programs.dank-material-shell.plugins.dankBatteryAlerts = {
             src =
