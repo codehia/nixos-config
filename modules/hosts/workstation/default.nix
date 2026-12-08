@@ -31,35 +31,6 @@
         den.aspects.desktop-host
         den.aspects.rtsx-card-reader
       ];
-
-      # Work chat/mail at login via XDG autostart (packages come from den.aspects.work).
-      provides.soumya.homeManager =
-        { config, pkgs, ... }:
-        let
-          apps = "${config.home.profileDirectory}/share/applications";
-          # -a with Tuta's runAsTrayApp setting starts it hidden in the tray.
-          tutaHidden = pkgs.makeDesktopItem {
-            name = "tutanota-desktop";
-            desktopName = "Tuta";
-            exec = "tutanota-desktop -a";
-          };
-        in
-        {
-          xdg.autostart = {
-            enable = true;
-            entries = [
-              "${tutaHidden}/share/applications/tutanota-desktop.desktop"
-              "${apps}/com.github.dagmoller.whatsapp-electron.desktop"
-            ];
-          };
-
-          # Electron registers its tray icon once at launch; DMS (Type=notify) reports
-          # ready only after its StatusNotifierWatcher is up.
-          xdg.configFile."systemd/user/app-@autostart.service.d/after-dms.conf".text = ''
-            [Unit]
-            After=dms.service
-          '';
-        };
     };
   };
 }
