@@ -1,5 +1,9 @@
+{ den, ... }:
 {
   den.aspects.nix-config = {
+    # GITHUB_ACCESS_TOKEN below is a sops secret.
+    includes = [ den.aspects.secrets.sops ];
+
     nixos =
       { pkgs, config, ... }:
       {

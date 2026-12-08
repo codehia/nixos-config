@@ -1,14 +1,21 @@
+{ den, lib, ... }:
 {
   den.aspects.tailscale = {
+    # Tailnet operator: may run `tailscale` without sudo and gets the tray.
+    # Defaults to the greeter's autologin user (schema.nix); a host can override it.
+    settings.operator = lib.mkOption {
+      type = lib.types.str;
+      description = "User set as tailscale --operator; also gets the tray.";
+    };
+
     nixos =
-      { pkgs, config, ... }:
+      { host, pkgs, ... }:
       {
         services.tailscale = {
           enable = true;
           package = pkgs.unstable.tailscale;
           openFirewall = true;
-          # Operator = the host's autologin user (greetd), so it can run Trayscale/Taildrop without root.
-          extraSetFlags = [ "--operator=${config.services.greetd.settings.initial_session.user}" ];
+          extraSetFlags = [ "--operator=${host.settings.tailscale.operator}" ];
         };
         networking.firewall = {
           trustedInterfaces = [ "tailscale0" ];
@@ -19,9 +26,8 @@
     # Trayscale tray icon at login via XDG autostart (the official `tailscale systray`
     # has no Taildrop send). Operator user only: Trayscale, the Nautilus extension and
     # `tailscale file get` need operator rights.
-    provides.to-users.homeManager =
+    tray.homeManager =
       {
-        lib,
         pkgs,
         osConfig,
         config,
@@ -41,7 +47,7 @@
           hash = "sha256-dOT4wjhXpD6kUxaJ0hjJz4czaWl2KDgUELE3svREAag=";
         };
       in
-      lib.mkIf (config.home.username == osConfig.services.greetd.settings.initial_session.user) {
+      {
         # unstable to match the unstable tailscaled; stable 0.18.9 gets "400 Bad Request" from it.
         home.packages = [ pkgs.unstable.trayscale ];
         xdg.autostart = {
@@ -68,5 +74,13 @@
           };
         };
       };
+
+    policies.tray-to-operator =
+      { host, user, ... }:
+      lib.optional (user.userName == host.settings.tailscale.operator) (
+        den.lib.policy.include den.aspects.tailscale.tray
+      );
+
+    includes = [ den.aspects.tailscale.policies.tray-to-operator ];
   };
 }

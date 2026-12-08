@@ -52,7 +52,7 @@ in
       };
     };
 
-    homeManager =
+    provides.to-users.homeManager =
       { pkgs, inputs', ... }:
       let
         apple = inputs'.apple-fonts.packages;

@@ -1,5 +1,5 @@
 {
-  den.aspects.packages = {
+  den.aspects.base-packages = {
     nixos =
       { pkgs, ... }:
       {
@@ -9,7 +9,7 @@
         ];
       };
 
-    homeManager =
+    provides.to-users.homeManager =
       { pkgs, ... }:
       {
         home.packages = with pkgs; [

@@ -10,7 +10,7 @@
           # Starts the greeter's "Hyprland" entry (hyprland.nix); uwsm re-reads its args.
           session = "uwsm start hyprland-uwsm.desktop";
         };
-        browser.extra = [ "google-chrome" ];
+        browser.default = "zen";
       };
       users = {
         deus = { };

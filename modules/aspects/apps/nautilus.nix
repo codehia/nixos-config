@@ -1,6 +1,6 @@
 # GUI file manager — Nautilus with archive integration and USB auto-mount.
 {
-  den.aspects.apps = {
+  den.aspects.desktop-apps = {
     homeManager =
       { pkgs, ... }:
       {

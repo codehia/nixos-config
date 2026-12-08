@@ -12,14 +12,9 @@
         enable = true;
         enabledCollectors = [ "drm" ];
       };
-      smartctl = {
-        enable = true;
-        # Block devices (group disk); autodiscovery picks /dev/nvmeN, which is root-only.
-        devices = [
-          "/dev/disk/by-id/nvme-KIOXIA-EXCERIA_with_Heatsink_SSD_842F704GFA5S"
-          "/dev/disk/by-id/nvme-UMIS_RPETJ256MGE2MDQ_SS0L25216X4RC21J8102"
-        ];
-      };
+      # The host lists its block devices in smartctl.devices (by-id paths, group disk):
+      # autodiscovery picks /dev/nvmeN, which is root-only.
+      smartctl.enable = true;
     };
 
     # rapl collector (CPU package power): energy_uj is root-only (0400).

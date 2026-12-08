@@ -13,7 +13,7 @@
       # nixos halves of aspects users also include (homeManager halves land per user)
       den.aspects.secrets
       den.aspects.ssh
-      den.aspects.packages
+      den.aspects.base-packages
     ];
   };
 }

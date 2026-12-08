@@ -15,7 +15,21 @@
 
     schema = {
       host = {
+        # Closed host entities: a mistyped top-level host key is an error, not ignored.
+        isStrict = true;
+
         includes = [ den.batteries.mutual-provider ];
+
+        # Group-level settings default: the tailscale operator is the greeter's
+        # autologin user unless the host sets settings.tailscale.operator itself.
+        imports = [
+          (
+            { config, lib, ... }:
+            {
+              config.settings.tailscale.operator = lib.mkDefault config.settings.greetd.user;
+            }
+          )
+        ];
 
         options.settings = lib.mkOption {
           type = import ./_settings-type.nix { inherit den lib; };

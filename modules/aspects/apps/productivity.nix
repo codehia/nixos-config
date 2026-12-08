@@ -1,6 +1,6 @@
 { den, ... }:
 {
-  den.aspects.apps = {
+  den.aspects.desktop-apps = {
     includes = [
       (den.batteries.unfree [
         "bitwarden-desktop"
