@@ -16,6 +16,16 @@
             dotbar
             sensible
             tmux-fzf
+            {
+              plugin = tmux-which-key;
+              # store path is read-only; plugin must write config.yaml under XDG dirs
+              # XDG copies keep the store's read-only mode, so the rebuild can't overwrite
+              # init.tmux and aborts before binding; use the prebuilt default menu instead.
+              extraConfig = ''
+                set -g @tmux-which-key-xdg-enable 1
+                set -g @tmux-which-key-disable-autobuild 1
+              '';
+            }
           ];
           extraConfig = ''
             TMUX_FZF_OPTIONS="-p -w 90% -h 80% -m"
