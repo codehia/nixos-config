@@ -17,6 +17,8 @@
       shfmt
       shellcheck
       markdownlint-cli
+      mermaid-cli # mmdc for snacks.image mermaid rendering
+      imagemagick # snacks.image conversion for non-PNG images
       djlint
       yamllint
       actionlint

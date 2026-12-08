@@ -43,6 +43,7 @@ return {
         notifier = {},
         quickfile = {},
         input = {}, -- vim.ui.input (replaces archived dressing.nvim)
+        image = {}, -- inline images + mermaid (mmdc) in markdown
       })
 
       -- Zen: snacks.zen (dims inactive code via snacks.dim by default)
