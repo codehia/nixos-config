@@ -11,6 +11,8 @@
 
         dconf.settings."org/gnome/nautilus/preferences".fts-enabled = false;
 
+        xdg.mimeApps.defaultApplications."inode/directory" = "org.gnome.Nautilus.desktop";
+
         services.udiskie = {
           enable = true;
           automount = true;

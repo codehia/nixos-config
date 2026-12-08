@@ -7,7 +7,6 @@
     ];
     homeManager = { pkgs, ... }: {
       home.packages = with pkgs; [
-        kdePackages.gwenview
         vlc
         stremio-linux-shell
       ];
