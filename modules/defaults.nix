@@ -1,9 +1,6 @@
 # Global defaults — config applied to every host and user.
 # den.default sets baseline NixOS and home-manager options across all hosts.
 { den, lib, ... }:
-let
-  trustedUsers = { user, ... }: { nixos.nix.settings.trusted-users = [ user.userName ]; };
-in
 {
   den = {
     default = {
@@ -20,7 +17,6 @@ in
         den.batteries.define-user
         den.batteries.hostname
         den.batteries.inputs'
-        trustedUsers
       ];
     };
   };
