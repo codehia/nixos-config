@@ -8,22 +8,22 @@
 }:
 let
   # catppuccin/nix compiles whiskers (Rust) from source for every port; swap in the
-  # cache.nixos.org build from unstable (same version, 2.9.0).
+  # cache.nixos.org build from nixpkgs (same version, 2.10.0).
   # ponytail: drop once catppuccin/nix uses nixpkgs' catppuccin-whiskers itself
   catppuccinSources =
     pkgs:
     (import inputs.catppuccin { inherit pkgs; }).packages.overrideScope (
-      _: _: { whiskers = pkgs.unstable.catppuccin-whiskers; }
+      _: _: { whiskers = pkgs.catppuccin-whiskers; }
     );
 in
 {
   flake-file.inputs = {
     catppuccin = {
-      url = "github:catppuccin/nix/release-26.05";
+      url = "github:catppuccin/nix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     stylix = {
-      url = "github:nix-community/stylix/release-26.05";
+      url = "github:nix-community/stylix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };

@@ -5,14 +5,14 @@
   den = {
     default = {
       nixos = {
-        system.stateVersion = lib.mkDefault "26.05"; # install release; never bump on upgrade
+        system.stateVersion = lib.mkDefault "26.11"; # install release; never bump on upgrade
         time.timeZone = "Asia/Kolkata";
         i18n = {
           defaultLocale = "en_US.UTF-8";
           extraLocales = [ "all" ];
         };
       };
-      homeManager.home.stateVersion = lib.mkDefault "26.05";
+      homeManager.home.stateVersion = lib.mkDefault "26.11";
       includes = [
         den.batteries.define-user
         den.batteries.hostname

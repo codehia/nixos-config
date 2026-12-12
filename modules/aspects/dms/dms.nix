@@ -439,7 +439,6 @@ in
           imports = [
             inputs.dms.nixosModules.dank-material-shell
             inputs.dank-greeter.nixosModules.default
-            "${inputs.nixpkgs-unstable}/nixos/modules/programs/dux-calendar.nix" # 26.11 module, not in 26.05
           ];
           programs = {
 
@@ -461,20 +460,19 @@ in
             # mkAfter: runs after upstream's copy, inside /var/lib/dms-greeter.
             dank-material-shell = {
               enable = true;
-              package = pkgs.unstable.dux-shell; # Hydra-cached; patch applied via DMS_SHELL_DIR
+              package = pkgs.dux-shell; # Hydra-cached; patch applied via DMS_SHELL_DIR
               enableCalendarEvents = false; # defaults on and installs khal; DMS uses dcal
             };
             # Calendar backend for DMS (replaces khal). Unit ships in the package.
             dux-calendar = {
               enable = true;
-              package = pkgs.unstable.dux-calendar;
+              package = pkgs.dux-calendar;
               systemd.enable = true;
             };
-            # File/folder index for the DMS launcher (DSearchService). Stable module, unstable
-            # package: 26.05 ships 0.2.1; unstable's 2.1.1 matches the DMS 2.x client.
-            dsearch = {
+            # File/folder index for the DMS launcher (DSearchService).
+            dux-search = {
               enable = true;
-              package = pkgs.unstable.dux-search;
+              package = pkgs.dux-search;
             };
           };
           systemd = {
