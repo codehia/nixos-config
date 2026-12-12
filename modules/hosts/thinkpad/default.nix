@@ -9,10 +9,8 @@
           user = "deus";
           session = "uwsm start hyprland-uwsm.desktop";
         };
-        browser = {
-          default = "helium";
-          extra = [ "google-chrome" ];
-        };
+        # Laptop display: a regular-aspect greeter wallpaper.
+        dms.greeterWallpaper = "regular/surendra-rajawat-natures-beauty.png";
       };
       users = {
         deus = { };
@@ -23,6 +21,7 @@
     aspects = {
       # deus on this host only (den host-qualified aspect).
       "deus@thinkpad".includes = [ den.aspects.gaming ];
+      "soumya@thinkpad".includes = [ den.aspects.claude-code ];
 
       thinkpad = {
         nixos = {
@@ -31,6 +30,13 @@
             ./_disko-config.nix
           ];
           networking.networkmanager.wifi.powersave = false;
+
+          # Built-in keyboard: Caps Lock (scancode 3a) sends Esc. Kernel-level, so it
+          # applies in every compositor, the greeter and the TTY; external keyboards unchanged.
+          services.udev.extraHwdb = ''
+            evdev:atkbd:dmi:*
+             KEYBOARD_KEY_3a=esc
+          '';
         };
 
         includes = [

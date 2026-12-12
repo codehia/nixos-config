@@ -1,4 +1,5 @@
 {
+  den,
   inputs,
   lib,
   ...
@@ -6,12 +7,13 @@
 let
   wlib = inputs.wrappers.lib;
 
-  nvimHome =
-    { pkgs, inputs', ... }:
+  # The wrapped nvim; used by home-manager below and exported as packages.<system>.nvim.
+  mkNvim =
+    pkgs:
     let
       nvimPkg = pkgs.neovim-unwrapped;
 
-      lzextrasLatest = inputs'.lzextras.packages.lzextras-vimPlugin;
+      lzextrasLatest = inputs.lzextras.packages.${pkgs.stdenv.hostPlatform.system}.lzextras-vimPlugin;
 
       langDefs = import ./_lang-defs.nix { inherit pkgs; };
       enabledLangs = lib.attrNames langDefs;
@@ -30,52 +32,57 @@ let
       ) { } enabledLangs;
 
     in
+    wlib.evalPackage [
+      { inherit pkgs; }
+      (
+        {
+          pkgs,
+          wlib,
+          config,
+          ...
+        }:
+        {
+          imports = [ wlib.wrapperModules.neovim ];
+          package = nvimPkg;
+          inherit runtimePkgs;
+          specs = import ./_plugins.nix {
+            inherit pkgs lzextrasLatest;
+            # postPatch: upstream typo makes multi-rule merge unreachable for
+            # sameLine sources (pyright/ruff) — appends a 2nd ignore comment
+            # instead of merging. --replace-fail breaks the build when upstream
+            # fixes it, signalling the patch can be dropped.
+            rulebookPlugin = (config.nvim-lib.mkPlugin "nvim-rulebook" inputs.nvim-rulebook).overrideAttrs (_: {
+              postPatch = ''
+                substituteInPlace lua/rulebook/diagnostic-actions.lua \
+                  --replace-fail 'location == "location"' 'location == "sameLine"'
+              '';
+            });
+          };
+          info = {
+            nixdExtras.nixpkgs = "import ${pkgs.path} {}";
+            powershellBundle = "${pkgs.powershell-editor-services}/lib/powershell-editor-services";
+            inherit formatters linters;
+          };
+          settings = {
+            aliases = [ "vim" ];
+            config_directory = ./.;
+            block_normal_config = true;
+          };
+          hosts = {
+            python3.nvim-host.enable = false; # no Python remote plugins installed
+            node.nvim-host.enable = false; # no Node remote plugins installed
+          };
+        }
+      )
+    ];
+
+  nvimHome =
+    { pkgs, ... }:
     {
-      home.packages = [
-        (wlib.evalPackage [
-          { inherit pkgs; }
-          (
-            {
-              pkgs,
-              wlib,
-              config,
-              ...
-            }:
-            {
-              imports = [ wlib.wrapperModules.neovim ];
-              package = nvimPkg;
-              inherit runtimePkgs;
-              specs = import ./_plugins.nix {
-                inherit pkgs lzextrasLatest;
-                # postPatch: upstream typo makes multi-rule merge unreachable for
-                # sameLine sources (pyright/ruff) — appends a 2nd ignore comment
-                # instead of merging. --replace-fail breaks the build when upstream
-                # fixes it, signalling the patch can be dropped.
-                rulebookPlugin = (config.nvim-lib.mkPlugin "nvim-rulebook" inputs.nvim-rulebook).overrideAttrs (_: {
-                  postPatch = ''
-                    substituteInPlace lua/rulebook/diagnostic-actions.lua \
-                      --replace-fail 'location == "location"' 'location == "sameLine"'
-                  '';
-                });
-              };
-              info = {
-                nixdExtras.nixpkgs = "import ${pkgs.path} {}";
-                powershellBundle = "${pkgs.powershell-editor-services}/lib/powershell-editor-services";
-                inherit formatters linters;
-              };
-              settings = {
-                aliases = [ "vim" ];
-                config_directory = ./.;
-                block_normal_config = true;
-              };
-              hosts = {
-                python3.nvim-host.enable = false; # no Python remote plugins installed
-                node.nvim-host.enable = false; # no Node remote plugins installed
-              };
-            }
-          )
-        ])
-      ];
+      home = {
+        sessionVariables.EDITOR = "nvim"; # yazi, sudoedit, gh, lazygit read it (NixOS default: nano)
+        packages = [ (mkNvim pkgs) ];
+      };
     };
 in
 {
@@ -94,5 +101,14 @@ in
     };
   };
 
-  den.aspects.nvim.homeManager = nvimHome;
+  den.aspects.nvim = {
+    homeManager = nvimHome;
+    # `nix run .#nvim`: try config changes without a system switch.
+    export.packages =
+      { pkgs, ... }:
+      {
+        nvim = mkNvim pkgs;
+      };
+  };
+  den.schema.flake-system.includes = [ den.aspects.nvim.export ];
 }

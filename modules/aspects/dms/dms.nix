@@ -46,13 +46,21 @@ let
         --replace-fail pam_deny.so ${pkgs.pam}/lib/security/pam_deny.so
     '';
 
-  dmsPerUser =
-    { host, ... }:
+  # dms-home's home-manager module. `host` comes from den's class-module injection.
+  dmsHome =
+    {
+      host,
+      pkgs,
+      lib,
+      config,
+      osConfig,
+      ...
+    }:
     let
-      # True when the host's laptop aspect delivered dms-home.laptop to this user
-      # (den's in-scope hasAspect). Read lazily, inside module values only —
-      # hasAspect must never decide includes.
-      isLaptop = host.hasAspect den.aspects.dms-home.laptop;
+      # True on hosts that include the laptop aspect. The laptop aspect has nixos
+      # content, so the class-module host.hasAspect sees it. Read lazily, inside
+      # module values only — hasAspect must never decide includes.
+      isLaptop = host.hasAspect den.aspects.laptop;
       patchBarConfig =
         bar:
         lib.recursiveUpdate bar {
@@ -195,212 +203,200 @@ let
         # Lock session before suspend/hibernate.
         lockBeforeSuspend = true;
       };
+      home = config.home.homeDirectory;
+
+      # Detects max connected-display width via kernel DRM sysfs (no Wayland or DMS required),
+      # populates ~/Pictures/Wallpapers/active/ with symlinks from the right resolution folder.
+      # Idempotent — safe to re-trigger on display hotplug (e.g. from Kanshi).
+      # Tools the script needs; shared by the service and the activation below.
+      wallpaperSelectPath = lib.makeBinPath [
+        pkgs.gawk
+        pkgs.findutils
+        pkgs.coreutils
+      ];
+
+      wallpaperSelectScript = pkgs.writeShellScript "dms-wallpaper-select" ''
+        WALLPAPER_BASE="$HOME/Pictures/Wallpapers"
+        ACTIVE_DIR="$WALLPAPER_BASE/active"
+
+        # Widest single connected display (kernel DRM sysfs, not combined)
+        WIDTH=$(
+          for d in /sys/class/drm/card*-*/; do
+            [ "$(cat "$d/status" 2>/dev/null)" = "connected" ] && cat "$d/modes" 2>/dev/null
+          done | awk -Fx '{print $1}' | sort -n | tail -1
+        )
+
+        if [ "''${WIDTH:-0}" -ge 3440 ]; then
+          FOLDER="$WALLPAPER_BASE/ultrawide"
+        else
+          FOLDER="$WALLPAPER_BASE/regular"
+        fi
+
+        # Ensure Wallpapers/ is writable (rsync from nix store can leave it 555)
+        chmod u+w "$WALLPAPER_BASE" 2>/dev/null || true
+
+        mkdir -p "$ACTIVE_DIR"
+        find "$ACTIVE_DIR" -maxdepth 1 -type l -delete
+
+        for f in "$FOLDER"/*; do
+          [ -f "$f" ] || continue
+          ln -sf "$f" "$ACTIVE_DIR/$(basename "$f")"
+        done
+
+        # Extension-less link as initial wallpaper — excluded from cycling by find's -iname patterns
+        FIRST=$(ls "$FOLDER" 2>/dev/null | head -1)
+        [ -n "$FIRST" ] && ln -sf "$FOLDER/$FIRST" "$ACTIVE_DIR/wallpaper" || true
+      '';
+
+      wallpaperSelectService = {
+        Unit = {
+          Description = "Select wallpaper folder based on monitor resolution";
+          After = [ "graphical-session.target" ];
+          PartOf = [ "graphical-session.target" ];
+        };
+        Service = {
+          Type = "oneshot";
+          ExecStart = "${wallpaperSelectScript}";
+          RemainAfterExit = true;
+          Environment = "PATH=/run/current-system/sw/bin:${wallpaperSelectPath}";
+        };
+        Install.WantedBy = [ "graphical-session.target" ];
+      };
+
+      # Same package the NixOS module installs (nixpkgs-unstable dux-shell).
+      dmsCfg = osConfig.programs.dank-material-shell;
+
+      finalSettings = lib.recursiveUpdate settings {
+        customThemeFile = "${home}/.config/dms/themes/catppuccin/theme.json";
+        currentThemeName = "custom"; # DMS Theme.qml only loads customThemeFile when name === "custom"
+        currentThemeCategory = "custom";
+      };
     in
     {
-      homeManager =
-        {
-          pkgs,
-          lib,
-          config,
-          osConfig,
-          ...
-        }:
-        let
-          home = config.home.homeDirectory;
+      imports = [ inputs.dms.homeModules.dank-material-shell ];
 
-          # Detects max connected-display width via kernel DRM sysfs (no Wayland or DMS required),
-          # populates ~/Pictures/Wallpapers/active/ with symlinks from the right resolution folder.
-          # Idempotent — safe to re-trigger on display hotplug (e.g. from Kanshi).
-          # Tools the script needs; shared by the service and the activation below.
-          wallpaperSelectPath = lib.makeBinPath [
-            pkgs.gawk
-            pkgs.findutils
-            pkgs.coreutils
-          ];
+      home = {
+        file.".config/dms/themes/catppuccin/theme.json".source = ./catppuccin-theme.json;
+        file."Pictures/profile.jpg".source = "${self}/assets/profile.jpg";
 
-          wallpaperSelectScript = pkgs.writeShellScript "dms-wallpaper-select" ''
-            WALLPAPER_BASE="$HOME/Pictures/Wallpapers"
-            ACTIVE_DIR="$WALLPAPER_BASE/active"
+        # Sync wallpapers from config repo to ~/Pictures/Wallpapers.
+        activation.syncWallpapers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+          wallpaperSrc="${inputs.wallpapers}"
+          wallpaperDst="$HOME/Pictures/Wallpapers"
 
-            # Widest single connected display (kernel DRM sysfs, not combined)
-            WIDTH=$(
-              for d in /sys/class/drm/card*-*/; do
-                [ "$(cat "$d/status" 2>/dev/null)" = "connected" ] && cat "$d/modes" 2>/dev/null
-              done | awk -Fx '{print $1}' | sort -n | tail -1
-            )
+          if [ -d "$wallpaperSrc" ] && [ -n "$(ls -A "$wallpaperSrc" 2>/dev/null)" ]; then
+            $DRY_RUN_CMD mkdir -p "$wallpaperDst"
+            $DRY_RUN_CMD chmod u+w "$wallpaperDst"
+            $DRY_RUN_CMD ${pkgs.rsync}/bin/rsync -a --checksum --delete --no-perms --chmod=D755,F644 --exclude='active' "$wallpaperSrc/" "$wallpaperDst/"
 
-            if [ "''${WIDTH:-0}" -ge 3440 ]; then
-              FOLDER="$WALLPAPER_BASE/ultrawide"
-            else
-              FOLDER="$WALLPAPER_BASE/regular"
-            fi
+            # Pre-populate active/ so DMS has a wallpaper even before the service runs.
+            PATH="${wallpaperSelectPath}:$PATH" $DRY_RUN_CMD ${wallpaperSelectScript} || true
+          fi
+        '';
+      };
 
-            # Ensure Wallpapers/ is writable (rsync from nix store can leave it 555)
-            chmod u+w "$WALLPAPER_BASE" 2>/dev/null || true
+      # force=true replaces the stale real directory (from a pre-nix manual DMS install)
+      # with the nix-managed symlink. DMS only reads plugin dirs — state goes to
+      # ~/.local/state/dms/plugins/ — so read-only nix store is fine.
+      xdg.configFile."dms/plugins/dankPomodoroTimer".force = true;
 
-            mkdir -p "$ACTIVE_DIR"
-            find "$ACTIVE_DIR" -maxdepth 1 -type l -delete
+      # DMS shows "What's New" until ~/.config/dms/.changelog-<major.minor> exists.
+      # Pre-create it for the installed version so the popup never appears.
+      xdg.configFile."dms/.changelog-${lib.versions.majorMinor dmsCfg.package.version}".text = "";
 
-            for f in "$FOLDER"/*; do
-              [ -f "$f" ] || continue
-              ln -sf "$f" "$ACTIVE_DIR/$(basename "$f")"
-            done
+      programs.dank-material-shell = {
+        enable = true;
+        inherit (dmsCfg) package;
+        enableSystemMonitoring = true;
+        enableVPN = true;
+        enableDynamicTheming = false;
+        enableAudioWavelength = false;
+        enableCalendarEvents = false; # no khal; DMS uses dcal (dms nixos block)
+        settings = finalSettings;
+        session = {
+          wallpaperPath = "${home}/Pictures/Wallpapers/active/wallpaper";
+          wallpaperCyclingEnabled = true;
+          wallpaperCyclingMode = "interval";
+          wallpaperCyclingInterval = 300;
 
-            # Extension-less link as initial wallpaper — excluded from cycling by find's -iname patterns
-            FIRST=$(ls "$FOLDER" 2>/dev/null | head -1)
-            [ -n "$FIRST" ] && ln -sf "$FOLDER/$FIRST" "$ACTIVE_DIR/wallpaper" || true
-          '';
-
-          wallpaperSelectService = {
-            Unit = {
-              Description = "Select wallpaper folder based on monitor resolution";
-              After = [ "graphical-session.target" ];
-              PartOf = [ "graphical-session.target" ];
+          # Night light: warm amber after 18:00, neutral during the day.
+          # DMS's built-in wlr-gamma-control-v1 — one implementation for every
+          # compositor (hyprsunset was removed in favor of this).
+          nightModeEnabled = true;
+          nightModeAutoEnabled = true;
+          nightModeAutoMode = "time";
+          nightModeTemperature = 3000;
+          nightModeHighTemperature = 6500;
+          nightModeStartHour = 18;
+          nightModeStartMinute = 0;
+          nightModeEndHour = 6;
+          nightModeEndMinute = 0;
+        };
+        plugins = {
+          dayAgenda.src = ./day-agenda; # local dash card: today's events
+          dankPomodoroTimer.src =
+            pkgs.fetchFromGitHub {
+              owner = "AvengeMedia";
+              repo = "dms-plugins";
+              rev = "141841fc85e01494df6d217bd5a27c65da87256d";
+              hash = "sha256-/155wFIotV9xiZzX9XRGs3ANjBcLJwS4kNDDNO6WkF0=";
+            }
+            + "/DankPomodoroTimer";
+          # `=` trigger. qalc by store path (not PATH) for unit + currency conversion;
+          # exchange rates refresh at most daily.
+          calculator = {
+            src = pkgs.fetchFromGitHub {
+              owner = "rochacbruno";
+              repo = "DankCalculator";
+              rev = "a27b80ad8c3dd42da11af83461674fb362817515";
+              hash = "sha256-fw5ySERKzK4iSzZhneIp06zFCP1FnxscbI/COzmPAGQ=";
             };
-            Service = {
-              Type = "oneshot";
-              ExecStart = "${wallpaperSelectScript}";
-              RemainAfterExit = true;
-              Environment = "PATH=/run/current-system/sw/bin:${wallpaperSelectPath}";
-            };
-            Install.WantedBy = [ "graphical-session.target" ];
-          };
-
-          # Same package the NixOS module installs (nixpkgs-unstable dux-shell).
-          dmsCfg = osConfig.programs.dank-material-shell;
-
-          finalSettings = lib.recursiveUpdate settings {
-            customThemeFile = "${home}/.config/dms/themes/catppuccin/theme.json";
-            currentThemeName = "custom"; # DMS Theme.qml only loads customThemeFile when name === "custom"
-            currentThemeCategory = "custom";
-          };
-        in
-        {
-          imports = [ inputs.dms.homeModules.dank-material-shell ];
-
-          home = {
-            file.".config/dms/themes/catppuccin/theme.json".source = ./catppuccin-theme.json;
-            file."Pictures/profile.jpg".source = "${self}/assets/profile.jpg";
-
-            # Sync wallpapers from config repo to ~/Pictures/Wallpapers.
-            activation.syncWallpapers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-              wallpaperSrc="${inputs.wallpapers}"
-              wallpaperDst="$HOME/Pictures/Wallpapers"
-
-              if [ -d "$wallpaperSrc" ] && [ -n "$(ls -A "$wallpaperSrc" 2>/dev/null)" ]; then
-                $DRY_RUN_CMD mkdir -p "$wallpaperDst"
-                $DRY_RUN_CMD chmod u+w "$wallpaperDst"
-                $DRY_RUN_CMD ${pkgs.rsync}/bin/rsync -a --checksum --delete --no-perms --chmod=D755,F644 --exclude='active' "$wallpaperSrc/" "$wallpaperDst/"
-
-                # Pre-populate active/ so DMS has a wallpaper even before the service runs.
-                PATH="${wallpaperSelectPath}:$PATH" $DRY_RUN_CMD ${wallpaperSelectScript} || true
-              fi
-            '';
-          };
-
-          # force=true replaces the stale real directory (from a pre-nix manual DMS install)
-          # with the nix-managed symlink. DMS only reads plugin dirs — state goes to
-          # ~/.local/state/dms/plugins/ — so read-only nix store is fine.
-          xdg.configFile."dms/plugins/dankPomodoroTimer".force = true;
-
-          # DMS shows "What's New" until ~/.config/dms/.changelog-<major.minor> exists.
-          # Pre-create it for the installed version so the popup never appears.
-          xdg.configFile."dms/.changelog-${lib.versions.majorMinor dmsCfg.package.version}".text = "";
-
-          programs.dank-material-shell = {
-            enable = true;
-            inherit (dmsCfg) package;
-            enableSystemMonitoring = true;
-            enableVPN = true;
-            enableDynamicTheming = false;
-            enableAudioWavelength = false;
-            enableCalendarEvents = false; # no khal; DMS uses dcal (dms nixos block)
-            settings = finalSettings;
-            session = {
-              wallpaperPath = "${home}/Pictures/Wallpapers/active/wallpaper";
-              wallpaperCyclingEnabled = true;
-              wallpaperCyclingMode = "interval";
-              wallpaperCyclingInterval = 300;
-
-              # Night light: warm amber after 18:00, neutral during the day.
-              # DMS's built-in wlr-gamma-control-v1 — one implementation for every
-              # compositor (hyprsunset was removed in favor of this).
-              nightModeEnabled = true;
-              nightModeAutoEnabled = true;
-              nightModeAutoMode = "time";
-              nightModeTemperature = 3000;
-              nightModeHighTemperature = 6500;
-              nightModeStartHour = 18;
-              nightModeStartMinute = 0;
-              nightModeEndHour = 6;
-              nightModeEndMinute = 0;
-            };
-            plugins = {
-              dayAgenda.src = ./day-agenda; # local dash card: today's events
-              dankPomodoroTimer.src =
-                pkgs.fetchFromGitHub {
-                  owner = "AvengeMedia";
-                  repo = "dms-plugins";
-                  rev = "141841fc85e01494df6d217bd5a27c65da87256d";
-                  hash = "sha256-/155wFIotV9xiZzX9XRGs3ANjBcLJwS4kNDDNO6WkF0=";
-                }
-                + "/DankPomodoroTimer";
-              # `=` trigger. qalc by store path (not PATH) for unit + currency conversion;
-              # exchange rates refresh at most daily.
-              calculator = {
-                src = pkgs.fetchFromGitHub {
-                  owner = "rochacbruno";
-                  repo = "DankCalculator";
-                  rev = "a27b80ad8c3dd42da11af83461674fb362817515";
-                  hash = "sha256-fw5ySERKzK4iSzZhneIp06zFCP1FnxscbI/COzmPAGQ=";
-                };
-                settings = {
-                  calcEngine = "qalc";
-                  qalcCommand = ''${pkgs.libqalculate}/bin/qalc -i -t -set "decimal comma off" -set "update exchange rates 1" -c 0'';
-                };
-              };
-              # Markdown preview + syntax highlighting in the DMS notepad (renders via `dms chroma`).
-              dankNotepadModule.src =
-                pkgs.fetchFromGitHub {
-                  owner = "duxlabs-dev";
-                  repo = "dux-plugins";
-                  rev = "a486ffcf15f81d578710fae31d6129b3a210d3f5";
-                  hash = "sha256-9JQCQBKdGr+t1lzYttda/NUXdyGA2oq7CSE/3nHkWdE=";
-                }
-                + "/DankNotepadModule";
-              # `@` trigger; opens results via xdg-open.
-              webSearch.src = pkgs.fetchFromGitHub {
-                owner = "devnullvoid";
-                repo = "dms-web-search";
-                rev = "821f5b437ea96739ce1cbc85ce324fb55e8884bb";
-                hash = "sha256-UqFgAjW2A75dtlvOZkq4Vv/v/DROoc/ouCXBaVlksPI=";
-              };
-            };
-            managePluginSettings = true;
-            systemd = {
-              enable = true;
-              restartIfChanged = true;
+            settings = {
+              calcEngine = "qalc";
+              qalcCommand = ''${pkgs.libqalculate}/bin/qalc -i -t -set "decimal comma off" -set "update exchange rates 1" -c 0'';
             };
           };
-
-          systemd.user.services.dms-wallpaper-select = wallpaperSelectService;
-
-          systemd.user.services.dms = {
-            # qt5ct/qt6ct config requests kvantum as the Qt style, but kvantum fails
-            # to load due to a qtsvg version mismatch, causing quickshell to deadlock.
-            # Bypass qt5ct entirely for DMS — it uses its own QML theme anyway.
-            Service.Environment = [
-              "QT_QPA_PLATFORMTHEME=gtk3"
-              "DMS_SHELL_DIR=${dmsShellDir pkgs.unstable dmsCfg.package}" # unstable: same fprintd/pam as dux-shell
-            ];
-            # UWSM owns the session (hyprland.systemd.enable = false), so hyprland-session.target
-            # is never created. Override to graphical-session.target which UWSM activates instead.
-            Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
-            # Wait for wallpaper selection before starting.
-            Unit.After = [ "dms-wallpaper-select.service" ];
-            Unit.Wants = [ "dms-wallpaper-select.service" ];
+          # Markdown preview + syntax highlighting in the DMS notepad (renders via `dms chroma`).
+          dankNotepadModule.src =
+            pkgs.fetchFromGitHub {
+              owner = "duxlabs-dev";
+              repo = "dux-plugins";
+              rev = "a486ffcf15f81d578710fae31d6129b3a210d3f5";
+              hash = "sha256-9JQCQBKdGr+t1lzYttda/NUXdyGA2oq7CSE/3nHkWdE=";
+            }
+            + "/DankNotepadModule";
+          # `@` trigger; opens results via xdg-open.
+          webSearch.src = pkgs.fetchFromGitHub {
+            owner = "devnullvoid";
+            repo = "dms-web-search";
+            rev = "821f5b437ea96739ce1cbc85ce324fb55e8884bb";
+            hash = "sha256-UqFgAjW2A75dtlvOZkq4Vv/v/DROoc/ouCXBaVlksPI=";
           };
         };
+        managePluginSettings = true;
+        systemd = {
+          enable = true;
+          restartIfChanged = true;
+        };
+      };
+
+      systemd.user.services.dms-wallpaper-select = wallpaperSelectService;
+
+      systemd.user.services.dms = {
+        # qt5ct/qt6ct config requests kvantum as the Qt style, but kvantum fails
+        # to load due to a qtsvg version mismatch, causing quickshell to deadlock.
+        # Bypass qt5ct entirely for DMS — it uses its own QML theme anyway.
+        Service.Environment = [
+          "QT_QPA_PLATFORMTHEME=gtk3"
+          "DMS_SHELL_DIR=${dmsShellDir pkgs.unstable dmsCfg.package}" # unstable: same fprintd/pam as dux-shell
+        ];
+        # UWSM owns the session (hyprland.systemd.enable = false), so hyprland-session.target
+        # is never created. Override to graphical-session.target which UWSM activates instead.
+        Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
+        # Wait for wallpaper selection before starting.
+        Unit.After = [ "dms-wallpaper-select.service" ];
+        Unit.Wants = [ "dms-wallpaper-select.service" ];
+      };
     };
 in
 {
@@ -422,13 +418,27 @@ in
 
   den.aspects = {
     dms = {
+      settings.greeterWallpaper = lib.mkOption {
+        type = lib.types.str;
+        default = "ultrawide/7645o6b2nno81.png";
+        description = "Greeter wallpaper, relative to the wallpapers input; match the host's display shape.";
+      };
+
+      # Every user of a host with DMS gets the home half; it reads the
+      # programs.dank-material-shell option this aspect's nixos half declares.
+      provides.to-users.includes = [ den.aspects.dms-home ];
+
       nixos =
-        { config, pkgs, ... }:
+        {
+          config,
+          host,
+          pkgs,
+          ...
+        }:
         {
           imports = [
             inputs.dms.nixosModules.dank-material-shell
             inputs.dank-greeter.nixosModules.default
-            "${inputs.nixpkgs-unstable}/nixos/modules/programs/dux-calendar.nix" # 26.11 module, not in 26.05
           ];
           programs = {
 
@@ -450,25 +460,24 @@ in
             # mkAfter: runs after upstream's copy, inside /var/lib/dms-greeter.
             dank-material-shell = {
               enable = true;
-              package = pkgs.unstable.dux-shell; # Hydra-cached; patch applied via DMS_SHELL_DIR
+              package = pkgs.dux-shell; # Hydra-cached; patch applied via DMS_SHELL_DIR
               enableCalendarEvents = false; # defaults on and installs khal; DMS uses dcal
             };
             # Calendar backend for DMS (replaces khal). Unit ships in the package.
             dux-calendar = {
               enable = true;
-              package = pkgs.unstable.dux-calendar;
+              package = pkgs.dux-calendar;
               systemd.enable = true;
             };
-            # File/folder index for the DMS launcher (DSearchService). Stable module, unstable
-            # package: 26.05 ships 0.2.1; unstable's 2.1.1 matches the DMS 2.x client.
-            dsearch = {
+            # File/folder index for the DMS launcher (DSearchService).
+            dux-search = {
               enable = true;
-              package = pkgs.unstable.dux-search;
+              package = pkgs.dux-search;
             };
           };
           systemd = {
             services.greetd.preStart = lib.mkAfter ''
-              cp -f ${inputs.wallpapers}/ultrawide/7645o6b2nno81.png wallpaper
+              cp -f ${inputs.wallpapers}/${host.settings.dms.greeterWallpaper} wallpaper
             '';
             user.services.dcal.environment.DANKCAL_NO_TRAY = "1"; # no tray icon; reopen with `dcal show`
           };
@@ -478,7 +487,7 @@ in
     };
 
     dms-home = {
-      includes = [ dmsPerUser ];
+      homeManager = dmsHome;
 
       # Laptop-only DMS bits. Delivered to every user by den.aspects.laptop
       # (provides.to-users), so the laptop aspect stays the one source of truth.

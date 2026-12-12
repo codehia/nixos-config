@@ -5,7 +5,7 @@
 { den, ... }:
 {
   flake-file.inputs.home-manager = {
-    url = "github:nix-community/home-manager/release-26.05";
+    url = "github:nix-community/home-manager/release-26.11";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -38,7 +38,6 @@
         home = {
           preferXdgDirectories = true;
           sessionVariables = {
-            EDITOR = "nvim"; # yazi, sudoedit, gh, lazygit read it (NixOS default: nano)
             CARGO_HOME = "$HOME/.local/share/cargo";
             RUSTUP_HOME = "$HOME/.local/share/rustup";
             BUN_INSTALL = "$HOME/.local/share/bun";

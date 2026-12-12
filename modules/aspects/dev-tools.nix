@@ -6,9 +6,9 @@
     ];
 
     nixos.virtualisation.docker.enable = true;
-    user.extraGroups = [ "docker" ];
+    provides.to-users.user.extraGroups = [ "docker" ];
 
-    homeManager =
+    provides.to-users.homeManager =
       { pkgs, ... }:
       {
         home.packages =

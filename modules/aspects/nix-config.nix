@@ -1,7 +1,17 @@
+{ den, ... }:
 {
   den.aspects.nix-config = {
+    # GITHUB_ACCESS_TOKEN below is a sops secret.
+    includes = [ den.aspects.secrets.sops ];
+
     nixos =
-      { pkgs, config, ... }:
+      {
+        host,
+        pkgs,
+        config,
+        lib,
+        ...
+      }:
       {
         sops.secrets.GITHUB_ACCESS_TOKEN = {
           sopsFile = ../../secrets/common.yaml;
@@ -35,7 +45,8 @@
             auto-optimise-store = true;
             use-xdg-base-directories = true;
             # root is always trusted by nix daemon.
-            # Per-user entries are added via trustedUsers in defaults.nix.
+            # Every user of the host is trusted too.
+            trusted-users = map (user: user.userName) (lib.attrValues host.users);
             http-connections = 50;
             max-substitution-jobs = 128;
             fallback = true; # build locally if a cached NAR is advertised but missing

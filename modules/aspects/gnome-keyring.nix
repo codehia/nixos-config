@@ -7,7 +7,6 @@
 #
 # One-time requirement: the gnome-keyring "login" keyring password must already
 # match the LUKS passphrase (set via seahorse or on keyring creation).
-# Requires boot.initrd.systemd.enable = true.
 {
   den.aspects.gnome-keyring = {
     nixos =

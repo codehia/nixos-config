@@ -49,27 +49,13 @@
             hyprland = {
               enable = true;
               withUWSM = true;
-              # nixpkgs-unstable release: cache.nixos.org, no separate hyprland nixpkgs copy
-              package = pkgs.unstable.hyprland;
-              portalPackage = pkgs.unstable.xdg-desktop-portal-hyprland;
+              package = pkgs.hyprland;
+              portalPackage = pkgs.xdg-desktop-portal-hyprland;
             };
-            # unstable hyprland's hyprland-uwsm.desktop points at unstable uwsm; match it (one uwsm)
-            uwsm.package = pkgs.unstable.uwsm;
+            uwsm.package = pkgs.uwsm;
           };
           # uwsm prints its startup steps on the VT at every login; 1 hides them, warnings stay (man uwsm)
           environment.sessionVariables.UWSM_SILENT_START = "1";
-          # Backport of nixpkgs #532275 (not in 26.05): a switch that restarts these ends the uwsm session.
-          # Drop when the system moves to 26.11.
-          systemd.user.services = {
-            "wayland-wm@" = {
-              restartIfChanged = false;
-              enableDefaultPath = false;
-            };
-            "wayland-session-bindpid@" = {
-              restartIfChanged = false;
-              enableDefaultPath = false;
-            };
-          };
         };
     };
 
