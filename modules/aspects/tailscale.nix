@@ -74,7 +74,11 @@
           };
         };
       };
-
-    provides.to-users.includes = [ den.aspects.tailscale.tray ];
   };
+
+  den.schema.user.includes = [
+    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.tailscale) {
+      includes = [ den.aspects.tailscale.tray ];
+    })
+  ];
 }

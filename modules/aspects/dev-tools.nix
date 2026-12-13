@@ -6,9 +6,9 @@
     ];
 
     nixos.virtualisation.docker.enable = true;
-    provides.to-users.user.extraGroups = [ "docker" ];
+    users.user.extraGroups = [ "docker" ];
 
-    provides.to-users.homeManager =
+    users.homeManager =
       { pkgs, ... }:
       {
         home.packages =
@@ -27,4 +27,10 @@
           ]);
       };
   };
+
+  den.schema.user.includes = [
+    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.dev-tools) {
+      includes = [ den.aspects.dev-tools.users ];
+    })
+  ];
 }

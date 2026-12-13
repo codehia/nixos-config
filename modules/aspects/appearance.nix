@@ -2,6 +2,7 @@
 # stylix handles: fonts, cursor, zen, kitty, fish terminal palette, base16 schemes for most apps.
 # catppuccin/nix handles: fish syntax colors, bat, fzf, ghostty, yazi, kvantum.
 {
+  den,
   inputs,
   lib,
   ...
@@ -53,7 +54,7 @@ in
       };
     };
 
-    provides.to-users.homeManager =
+    users.homeManager =
       { pkgs, inputs', ... }:
       let
         apple = inputs'.apple-fonts.packages;
@@ -163,4 +164,10 @@ in
         };
       };
   };
+
+  den.schema.user.includes = [
+    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.appearance) {
+      includes = [ den.aspects.appearance.users ];
+    })
+  ];
 }

@@ -9,7 +9,7 @@
   den.aspects.claude-code = {
     includes = [ (den.batteries.unfree [ "claude-code" ]) ];
 
-    provides.to-users.homeManager =
+    homeManager =
       { inputs', ... }:
       {
         home.packages = [ inputs'.claude-code.packages.default ];

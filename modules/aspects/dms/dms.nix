@@ -6,7 +6,6 @@
   den,
   inputs,
   lib,
-  self,
   ...
 }:
 let
@@ -277,7 +276,6 @@ let
 
       home = {
         file.".config/dms/themes/catppuccin/theme.json".source = ./catppuccin-theme.json;
-        file."Pictures/profile.jpg".source = "${self}/assets/profile.jpg";
 
         # Sync wallpapers from config repo to ~/Pictures/Wallpapers.
         activation.syncWallpapers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
@@ -293,6 +291,12 @@ let
             PATH="${wallpaperSelectPath}:$PATH" $DRY_RUN_CMD ${wallpaperSelectScript} || true
           fi
         '';
+      };
+
+      # HM can only symlink; link the Nix copy beside it and copy it in when it changes.
+      xdg.stateFile."dms/session.json" = {
+        target = "dms/session.nix.json";
+        onChange = ''install -m644 "${config.xdg.stateHome}/dms/session.nix.json" "${config.xdg.stateHome}/dms/session.json"'';
       };
 
       # force=true replaces the stale real directory (from a pre-nix manual DMS install)
@@ -426,8 +430,6 @@ in
 
       # Every user of a host with DMS gets the home half; it reads the
       # programs.dank-material-shell option this aspect's nixos half declares.
-      provides.to-users.includes = [ den.aspects.dms-home ];
-
       nixos =
         {
           config,
@@ -455,8 +457,8 @@ in
               };
               configHome = "/home/${config.services.greetd.settings.initial_session.user}";
             };
-            # Fixed greeter wallpaper: the user's session.json is read-only (HM), so cycling never
-            # persists and upstream's preStart copy would always pick active/wallpaper (first file).
+            # Fixed greeter wallpaper: the user's session.json is a writable copy (HM onChange), so
+            # cycling rewrites wallpaperPath and upstream's preStart copy would pick whichever is current.
             # mkAfter: runs after upstream's copy, inside /var/lib/dms-greeter.
             dank-material-shell = {
               enable = true;
@@ -489,8 +491,8 @@ in
     dms-home = {
       homeManager = dmsHome;
 
-      # Laptop-only DMS bits. Delivered to every user by den.aspects.laptop
-      # (provides.to-users), so the laptop aspect stays the one source of truth.
+      # Laptop-only DMS bits. Delivered to every user on hosts with both dms and
+      # laptop (policy.when in den.schema.user.includes below).
       laptop.homeManager =
         { pkgs, ... }:
         let
@@ -528,4 +530,16 @@ in
         };
     };
   };
+
+  den.schema.user.includes = [
+    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.dms) {
+      includes = [ den.aspects.dms-home ];
+    })
+    (den.lib.policy.when
+      ({ host, ... }: host.hasAspect den.aspects.dms && host.hasAspect den.aspects.laptop)
+      {
+        includes = [ den.aspects.dms-home.laptop ];
+      }
+    )
+  ];
 }
