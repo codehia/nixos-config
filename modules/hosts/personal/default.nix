@@ -17,7 +17,6 @@
     aspects = {
       # deus on this host only (den host-qualified aspect).
       "deus@personal".includes = [
-        den.aspects.localsend
         den.aspects.gaming
       ];
 
