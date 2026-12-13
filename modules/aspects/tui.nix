@@ -12,7 +12,6 @@
           fastfetch
           pulsemixer
           bluetui
-
           # system diagnostics
           strace
           ltrace
