@@ -35,6 +35,7 @@
         };
       in
       {
+        home.file.".face".source = ./soumya.jpg;
         programs.git.settings.user = {
           name = "Soumyaranjan Acharya";
           email = "";

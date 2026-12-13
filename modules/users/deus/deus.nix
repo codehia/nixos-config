@@ -22,6 +22,7 @@
       ];
     };
 
+    homeManager.home.file.".face".source = ./deus.jpg;
     homeManager.programs.git.settings.user = {
       name = "codehia";
       email = "dev@sacharya.dev";
