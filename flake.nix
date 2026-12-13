@@ -32,7 +32,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-file = {
-      url = "github:vic/flake-file";
+      url = "github:denful/flake-file";
     };
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
@@ -47,7 +47,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     import-tree = {
-      url = "github:vic/import-tree";
+      url = "github:denful/import-tree";
     };
     lzextras = {
       url = "github:BirdeeHub/lzextras";
