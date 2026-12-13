@@ -19,10 +19,10 @@
           services = {
             greetd = {
               enableGnomeKeyring = true;
-              # Inject the LUKS passphrase into the PAM session just before
-              # pam_gnome_keyring runs (which is at order 12600 in NixOS 26.05+).
+              # Inject the LUKS passphrase into the PAM session before pam_gnome_keyring
+              # runs (inside `session include login` at order 10100 in NixOS 26.11+).
               rules.session.fde_boot_pw = {
-                order = 12500;
+                order = 10000;
                 enable = true;
                 control = "optional";
                 modulePath = "${pkgs.pam_fde_boot_pw}/lib/security/pam_fde_boot_pw.so";
