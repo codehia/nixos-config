@@ -24,20 +24,24 @@
       "soumya@thinkpad".includes = [ den.aspects.claude-code ];
 
       thinkpad = {
-        nixos = {
-          imports = [
-            ./_hardware-configuration.nix
-            ./_disko-config.nix
-          ];
-          networking.networkmanager.wifi.powersave = false;
+        excludes = [ den.aspects.greetd.autologin ];
 
-          # Built-in keyboard: Caps Lock (scancode 3a) sends Esc. Kernel-level, so it
-          # applies in every compositor, the greeter and the TTY; external keyboards unchanged.
-          services.udev.extraHwdb = ''
-            evdev:atkbd:dmi:*
-             KEYBOARD_KEY_3a=esc
-          '';
-        };
+        nixos =
+          { ... }:
+          {
+            imports = [
+              ./_hardware-configuration.nix
+              ./_disko-config.nix
+            ];
+            networking.networkmanager.wifi.powersave = false;
+
+            # Built-in keyboard: Caps Lock (scancode 3a) sends Esc. Kernel-level, so it
+            # applies in every compositor, the greeter and the TTY; external keyboards unchanged.
+            services.udev.extraHwdb = ''
+              evdev:atkbd:dmi:*
+               KEYBOARD_KEY_3a=esc
+            '';
+          };
 
         includes = [
           den.aspects.desktop-host
