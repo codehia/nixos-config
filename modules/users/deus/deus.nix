@@ -14,7 +14,19 @@
       den.aspects.qbittorrent
     ];
 
+    provides.to-hosts.nixos.systemd.tmpfiles.settings.avatars = {
+      "/var/lib/AccountsService/icons/deus"."L+".argument = "${./deus.jpg}";
+      "/var/lib/AccountsService/users/deus".f = {
+        mode = "0600";
+        argument = ''
+          [User]
+          Icon=/var/lib/AccountsService/icons/deus
+        '';
+      };
+    };
+
     user = {
+      extraGroups = [ "greeter" ];
       description = "Soumyaranjan Acharya";
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF8QcSgwXXrWmVdjcDcKZbBPkQWybWAZih/8YjFno+cK dev@sacharya.dev"
@@ -22,7 +34,6 @@
       ];
     };
 
-    homeManager.home.file.".face".source = ./deus.jpg;
     homeManager.programs.git.settings.user = {
       name = "codehia";
       email = "dev@sacharya.dev";

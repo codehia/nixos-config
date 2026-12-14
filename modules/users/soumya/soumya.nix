@@ -9,7 +9,19 @@
       den.aspects.work
     ];
 
+    provides.to-hosts.nixos.systemd.tmpfiles.settings.avatars = {
+      "/var/lib/AccountsService/icons/soumya"."L+".argument = "${./soumya.jpg}";
+      "/var/lib/AccountsService/users/soumya"."f+" = {
+        mode = "0600";
+        argument = ''
+          [User]
+          Icon=/var/lib/AccountsService/icons/soumya
+        '';
+      };
+    };
+
     user = {
+      extraGroups = [ "greeter" ];
       description = "Soumyaranjan Acharya";
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIv1y8DzCwaUGK6DO+64qjctEC1Aia0LW/jhLhrYGSUB soumya@workstation"
@@ -35,7 +47,6 @@
         };
       in
       {
-        home.file.".face".source = ./soumya.jpg;
         programs.git.settings.user = {
           name = "Soumyaranjan Acharya";
           email = "";
