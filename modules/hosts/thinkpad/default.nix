@@ -9,8 +9,6 @@
           user = "deus";
           session = "uwsm start hyprland-uwsm.desktop";
         };
-        # Laptop display: a regular-aspect greeter wallpaper.
-        dms.greeterWallpaper = "regular/surendra-rajawat-natures-beauty.png";
       };
       users = {
         deus = { };

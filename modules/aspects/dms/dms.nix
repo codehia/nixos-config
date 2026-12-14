@@ -2,29 +2,13 @@
 #   den.aspects.dms      — NixOS module: system services + nixpkgs-unstable dux-shell. Host includes.
 #   den.aspects.dms-home — per-user HM config; laptop bits when the host has den.aspects.laptop. User includes.
 # HM reuses the NixOS package via osConfig, and the HM dms service loads the patched QML (dmsShellDir).
-{
-  den,
-  inputs,
-  lib,
-  ...
-}:
+{ den, inputs, ... }:
 let
-  # dms-settings.json has runningAppsCurrentWorkspace = false.
-  # Hyprland special workspaces (scratchpads) have negative workspace IDs, so they
-  # never match the current regular workspace and would be permanently hidden from the running
-  # apps list if this were true.
+  # Matugen: runDmsMatugenTemplates must stay true, else its fallback skip list misses mango/hyprland and reloads mango on every wallpaper change.
   baseSettings = builtins.fromJSON (builtins.readFile ./dms-settings.json);
 
-  # Hide the mango stash tag (tag 6, "S") from the bar unless it is the
-  # active tag. DMS has no per-tag filter — with dwlShowAllTags the
-  # switcher renders every tag, so patch the mango branch of
-  # WorkspaceModel.js. DMS tags are 0-based (MangoService maps index-1),
-  # so the stash is tag.tag === 5; state === 1 means active.
-  # --replace-fail makes a DMS update that restructures this line fail
-  # the build instead of silently regressing.
-  # The nixpkgs package embeds its QML in the binary, so patching it would
-  # recompile DMS. Instead: patched copy of the package's own QML, loaded via
-  # DMS_SHELL_DIR (upstream's customization hook). PAM edits mirror nixpkgs' preBuild.
+  # Hide mango stash tag 6 (DMS index 5) unless active. nixpkgs bakes DMS's QML into
+  # the binary, so DMS_SHELL_DIR loads a patched copy; the copy needs nixpkgs' PAM path fixes.
   dmsShellDir =
     pkgs: pkg:
     pkgs.runCommand "dms-shell-dir-${pkg.version}" { } ''
@@ -56,242 +40,48 @@ let
       ...
     }:
     let
-      # True on hosts that include the laptop aspect. The laptop aspect has nixos
-      # content, so the class-module host.hasAspect sees it. Read lazily, inside
-      # module values only — hasAspect must never decide includes.
+      # Lazy, inside values only: hasAspect must never decide includes.
       isLaptop = host.hasAspect den.aspects.laptop;
       patchBarConfig =
         bar:
         lib.recursiveUpdate bar {
-          rightWidgets = builtins.filter (
-            w:
-            let
-              id = if builtins.isAttrs w then w.id else w;
-            in
-            isLaptop || id != "battery"
-          ) bar.rightWidgets;
+          rightWidgets = builtins.filter (widget: isLaptop || widget.id != "battery") bar.rightWidgets;
         };
       settings = lib.recursiveUpdate baseSettings {
-        showBattery = isLaptop;
-        osdPowerProfileEnabled = false;
         barConfigs = map patchBarConfig baseSettings.barConfigs;
-
-        # Disable matugen — not installed (enableDynamicTheming = false).
-        # runDmsMatugenTemplates must be TRUE, counterintuitively: it only picks
-        # which skip list Theme.qml builds, and its false-branch hardcoded list
-        # omits mangowc/hyprland — so those templates still rendered on every
-        # wallpaper change, rewriting ~/.config/mango/dms/colors.conf, which
-        # MangoService watches → reload_config + "mango: config reloaded" toast.
-        # With true, the per-template flags below apply and cover all templates.
-        runUserMatugenTemplates = false;
-        runDmsMatugenTemplates = true;
-        matugenTemplateGtk = false;
-        matugenTemplateNiri = false;
-        matugenTemplateHyprland = false;
-        matugenTemplateMangowc = false;
-        matugenTemplateQt5ct = false;
-        matugenTemplateQt6ct = false;
-        matugenTemplateFirefox = false;
-        matugenTemplatePywalfox = false;
-        matugenTemplateZenBrowser = false;
-        matugenTemplateVesktop = false;
-        matugenTemplateVencord = false;
-        matugenTemplateEquibop = false;
-        matugenTemplateGhostty = false;
-        matugenTemplateKitty = false;
-        matugenTemplateFoot = false;
-        matugenTemplateAlacritty = false;
-        matugenTemplateNeovim = false;
-        matugenTemplateWezterm = false;
-        matugenTemplateDgop = false;
-        matugenTemplateKcolorscheme = false;
-        matugenTemplateVscode = false;
-        matugenTemplateEmacs = false;
-        matugenTemplateZed = false;
-
-        # Disable audio visualizer — cava not installed (enableAudioWavelength = false).
-        audioVisualizerEnabled = false;
-
-        # Disable media playback OSD — DMS fires it on every MPRIS MetadataChanged signal,
-        # which streaming apps (e.g. Helium) emit every second. No config option to limit
-        # it to play/pause/track changes only; upstream fix needed in MediaPlaybackOSD.qml.
-        osdMediaPlaybackEnabled = false;
-
-        # Dash media card: Bento style squeezes the title font (wdth 25, DashMetrics.qml);
-        # Material uses the normal font.
-        dashOptions.media.playerStyle = "material";
-
-        # Dash overview (6-column grid), as set by hand in the DMS GUI (2026-11-19).
-        dashCards = [
-          {
-            id = "clock";
-            w = 3;
-            h = 1;
-            col = 0;
-            row = 0;
-          }
-          {
-            id = "weather";
-            w = 3;
-            h = 1;
-            col = 0;
-            row = 1;
-          }
-          {
-            id = "plugin_dayAgenda";
-            w = 3;
-            h = 3;
-            col = 3;
-            row = 3;
-          }
-          {
-            id = "calendar";
-            w = 3;
-            h = 3;
-            col = 0;
-            row = 2;
-          }
-          {
-            id = "media";
-            w = 3;
-            h = 1;
-            col = 0;
-            row = 5;
-          }
-          {
-            id = "notifications";
-            w = 3;
-            h = 3;
-            col = 3;
-            row = 0;
-          }
-        ];
-
-        # Dash tabs: only Overview and Digital wellbeing.
-        dashTabs = [
-          {
-            id = "overview";
-            enabled = true;
-          }
-          {
-            id = "media";
-            enabled = false;
-          }
-          {
-            id = "wallpaper";
-            enabled = false;
-          }
-          {
-            id = "weather";
-            enabled = false;
-          }
-          {
-            id = "wellbeing";
-            enabled = true;
-          }
-          {
-            id = "notifications";
-            enabled = false;
-          }
-          {
-            id = "settings";
-            enabled = false;
-          }
-        ];
-
-        # Lock session before suspend/hibernate.
-        lockBeforeSuspend = true;
+        customThemeFile = "${config.home.homeDirectory}/.config/dms/themes/catppuccin/theme.json";
       };
-      home = config.home.homeDirectory;
 
-      # Detects max connected-display width via kernel DRM sysfs (no Wayland or DMS required),
-      # populates ~/Pictures/Wallpapers/active/ with symlinks from the right resolution folder.
-      # Idempotent — safe to re-trigger on display hotplug (e.g. from Kanshi).
-      # Tools the script needs; shared by the service and the activation below.
-      wallpaperSelectPath = lib.makeBinPath [
-        pkgs.gawk
-        pkgs.findutils
-        pkgs.coreutils
-      ];
+      # Monitor (model or connector name) -> wallpaper folder in the wallpapers input.
+      # DMS matches the connected screen at runtime; entries for absent screens are unused.
+      monitorFolders = {
+        "LG HDR WQHD" = "ultrawide";
+        "eDP-1" = "regular";
+      };
+      folderPath = folder: "${inputs.wallpapers}/${folder}";
 
-      wallpaperSelectScript = pkgs.writeShellScript "dms-wallpaper-select" ''
-        WALLPAPER_BASE="$HOME/Pictures/Wallpapers"
-        ACTIVE_DIR="$WALLPAPER_BASE/active"
+      # DMS only starts cycling a monitor once it shows a wallpaper from its folder,
+      # so each monitor starts on that folder's first file (skipping .gitkeep).
+      firstWallpaper =
+        folder:
+        lib.findFirst (file: !lib.hasPrefix "." (baseNameOf file)) null (
+          lib.filesystem.listFilesRecursive (folderPath folder)
+        );
 
-        # Widest single connected display (kernel DRM sysfs, not combined)
-        WIDTH=$(
-          for d in /sys/class/drm/card*-*/; do
-            [ "$(cat "$d/status" 2>/dev/null)" = "connected" ] && cat "$d/modes" 2>/dev/null
-          done | awk -Fx '{print $1}' | sort -n | tail -1
-        )
-
-        if [ "''${WIDTH:-0}" -ge 3440 ]; then
-          FOLDER="$WALLPAPER_BASE/ultrawide"
-        else
-          FOLDER="$WALLPAPER_BASE/regular"
-        fi
-
-        # Ensure Wallpapers/ is writable (rsync from nix store can leave it 555)
-        chmod u+w "$WALLPAPER_BASE" 2>/dev/null || true
-
-        mkdir -p "$ACTIVE_DIR"
-        find "$ACTIVE_DIR" -maxdepth 1 -type l -delete
-
-        for f in "$FOLDER"/*; do
-          [ -f "$f" ] || continue
-          ln -sf "$f" "$ACTIVE_DIR/$(basename "$f")"
-        done
-
-        # Extension-less link as initial wallpaper — excluded from cycling by find's -iname patterns
-        FIRST=$(ls "$FOLDER" 2>/dev/null | head -1)
-        [ -n "$FIRST" ] && ln -sf "$FOLDER/$FIRST" "$ACTIVE_DIR/wallpaper" || true
-      '';
-
-      wallpaperSelectService = {
-        Unit = {
-          Description = "Select wallpaper folder based on monitor resolution";
-          After = [ "graphical-session.target" ];
-          PartOf = [ "graphical-session.target" ];
-        };
-        Service = {
-          Type = "oneshot";
-          ExecStart = "${wallpaperSelectScript}";
-          RemainAfterExit = true;
-          Environment = "PATH=/run/current-system/sw/bin:${wallpaperSelectPath}";
-        };
-        Install.WantedBy = [ "graphical-session.target" ];
+      cyclingSettings = folder: {
+        enabled = true;
+        random = true;
+        interval = 300;
+        folderPath = folderPath folder;
       };
 
       # Same package the NixOS module installs (nixpkgs-unstable dux-shell).
       dmsCfg = osConfig.programs.dank-material-shell;
-
-      finalSettings = lib.recursiveUpdate settings {
-        customThemeFile = "${home}/.config/dms/themes/catppuccin/theme.json";
-        currentThemeName = "custom"; # DMS Theme.qml only loads customThemeFile when name === "custom"
-        currentThemeCategory = "custom";
-      };
     in
     {
       imports = [ inputs.dms.homeModules.dank-material-shell ];
 
-      home = {
-        file.".config/dms/themes/catppuccin/theme.json".source = ./catppuccin-theme.json;
-
-        # Sync wallpapers from config repo to ~/Pictures/Wallpapers.
-        activation.syncWallpapers = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-          wallpaperSrc="${inputs.wallpapers}"
-          wallpaperDst="$HOME/Pictures/Wallpapers"
-
-          if [ -d "$wallpaperSrc" ] && [ -n "$(ls -A "$wallpaperSrc" 2>/dev/null)" ]; then
-            $DRY_RUN_CMD mkdir -p "$wallpaperDst"
-            $DRY_RUN_CMD chmod u+w "$wallpaperDst"
-            $DRY_RUN_CMD ${pkgs.rsync}/bin/rsync -a --checksum --delete --no-perms --chmod=D755,F644 --exclude='active' "$wallpaperSrc/" "$wallpaperDst/"
-
-            # Pre-populate active/ so DMS has a wallpaper even before the service runs.
-            PATH="${wallpaperSelectPath}:$PATH" $DRY_RUN_CMD ${wallpaperSelectScript} || true
-          fi
-        '';
-      };
+      home.file.".config/dms/themes/catppuccin/theme.json".source = ./catppuccin-theme.json;
 
       # HM can only symlink; link the Nix copy beside it and copy it in when it changes.
       xdg.stateFile."dms/session.json" = {
@@ -299,9 +89,7 @@ let
         onChange = ''install -m644 "${config.xdg.stateHome}/dms/session.nix.json" "${config.xdg.stateHome}/dms/session.json"'';
       };
 
-      # force=true replaces the stale real directory (from a pre-nix manual DMS install)
-      # with the nix-managed symlink. DMS only reads plugin dirs — state goes to
-      # ~/.local/state/dms/plugins/ — so read-only nix store is fine.
+      # Replaces a leftover real dir from a pre-nix install.
       xdg.configFile."dms/plugins/dankPomodoroTimer".force = true;
 
       # DMS shows "What's New" until ~/.config/dms/.changelog-<major.minor> exists.
@@ -316,12 +104,11 @@ let
         enableDynamicTheming = false;
         enableAudioWavelength = false;
         enableCalendarEvents = false; # no khal; DMS uses dcal (dms nixos block)
-        settings = finalSettings;
+        inherit settings;
         session = {
-          wallpaperPath = "${home}/Pictures/Wallpapers/active/wallpaper";
-          wallpaperCyclingEnabled = true;
-          wallpaperCyclingMode = "interval";
-          wallpaperCyclingInterval = 300;
+          perMonitorWallpaper = true;
+          monitorWallpapers = lib.mapAttrs (_monitor: firstWallpaper) monitorFolders;
+          monitorCyclingSettings = lib.mapAttrs (_monitor: cyclingSettings) monitorFolders;
 
           # Night light: warm amber after 18:00, neutral during the day.
           # DMS's built-in wlr-gamma-control-v1 — one implementation for every
@@ -384,22 +171,14 @@ let
         };
       };
 
-      systemd.user.services.dms-wallpaper-select = wallpaperSelectService;
-
       systemd.user.services.dms = {
-        # qt5ct/qt6ct config requests kvantum as the Qt style, but kvantum fails
-        # to load due to a qtsvg version mismatch, causing quickshell to deadlock.
-        # Bypass qt5ct entirely for DMS — it uses its own QML theme anyway.
+        # Bypass qt5ct: its kvantum style deadlocks quickshell (qtsvg mismatch).
         Service.Environment = [
           "QT_QPA_PLATFORMTHEME=gtk3"
           "DMS_SHELL_DIR=${dmsShellDir pkgs.unstable dmsCfg.package}" # unstable: same fprintd/pam as dux-shell
         ];
-        # UWSM owns the session (hyprland.systemd.enable = false), so hyprland-session.target
-        # is never created. Override to graphical-session.target which UWSM activates instead.
+        # UWSM never creates hyprland-session.target.
         Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
-        # Wait for wallpaper selection before starting.
-        Unit.After = [ "dms-wallpaper-select.service" ];
-        Unit.Wants = [ "dms-wallpaper-select.service" ];
       };
     };
 in
@@ -422,12 +201,6 @@ in
 
   den.aspects = {
     dms = {
-      settings.greeterWallpaper = lib.mkOption {
-        type = lib.types.str;
-        default = "ultrawide/7645o6b2nno81.png";
-        description = "Greeter wallpaper, relative to the wallpapers input; match the host's display shape.";
-      };
-
       # Every user of a host with DMS gets the home half; it reads the
       # programs.dank-material-shell option this aspect's nixos half declares.
       nixos =
@@ -456,9 +229,6 @@ in
               };
               configHome = "/home/${host.settings.greetd.user}";
             };
-            # Fixed greeter wallpaper: the user's session.json is a writable copy (HM onChange), so
-            # cycling rewrites wallpaperPath and upstream's preStart copy would pick whichever is current.
-            # mkAfter: runs after upstream's copy, inside /var/lib/dms-greeter.
             dank-material-shell = {
               enable = true;
               package = pkgs.dux-shell; # Hydra-cached; patch applied via DMS_SHELL_DIR
@@ -477,9 +247,6 @@ in
             };
           };
           systemd = {
-            services.greetd.preStart = lib.mkAfter ''
-              cp -f ${inputs.wallpapers}/${host.settings.dms.greeterWallpaper} wallpaper
-            '';
             user.services.dcal.environment.DANKCAL_NO_TRAY = "1"; # no tray icon; reopen with `dcal show`
           };
           # DMS enables power-profiles-daemon by default, which conflicts with TLP.
