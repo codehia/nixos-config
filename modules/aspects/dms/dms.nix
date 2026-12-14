@@ -432,7 +432,6 @@ in
       # programs.dank-material-shell option this aspect's nixos half declares.
       nixos =
         {
-          config,
           host,
           pkgs,
           ...
@@ -455,7 +454,7 @@ in
                   # dms-greeter mango config
                 '';
               };
-              configHome = "/home/${config.services.greetd.settings.initial_session.user}";
+              configHome = "/home/${host.settings.greetd.user}";
             };
             # Fixed greeter wallpaper: the user's session.json is a writable copy (HM onChange), so
             # cycling rewrites wallpaperPath and upstream's preStart copy would pick whichever is current.
