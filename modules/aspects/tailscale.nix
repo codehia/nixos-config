@@ -9,7 +9,12 @@
     };
 
     nixos =
-      { host, pkgs, ... }:
+      {
+        config,
+        host,
+        pkgs,
+        ...
+      }:
       {
         services.tailscale = {
           enable = true;
@@ -20,6 +25,17 @@
         networking.firewall = {
           trustedInterfaces = [ "tailscale0" ];
           checkReversePath = "loose";
+        };
+        # Whoever logs in through the greeter becomes the tailnet operator.
+        security.pam.services.greetd.rules.session.tailscale-operator = {
+          order = 12000;
+          control = "optional";
+          modulePath = "${pkgs.pam}/lib/security/pam_exec.so";
+          args = [
+            "${pkgs.runtimeShell}"
+            "-c"
+            "${config.services.tailscale.package}/bin/tailscale set --operator=$PAM_USER"
+          ];
         };
       };
 
