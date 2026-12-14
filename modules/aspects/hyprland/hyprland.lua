@@ -137,7 +137,7 @@ local SCRATCHPADS = {
   filemanager = { class = 'org.gnome.Nautilus', cmd = 'nautilus' },
   pw = { class = 'bitwarden', cmd = 'bitwarden' },
   slack = { class = 'Slack', cmd = 'slack' },
-  whatsapp = { class = 'whatsapp-electron', cmd = 'whatsapp-electron' },
+  whatsapp = { class = 'com.github.dagmoller.whatsapp-electron', cmd = 'whatsapp-electron' },
   ente = { class = 'io.ente.auth', cmd = 'enteauth' },
 }
 
