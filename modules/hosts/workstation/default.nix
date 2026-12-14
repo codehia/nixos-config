@@ -13,12 +13,10 @@
         browser.default = "zen";
       };
       users = {
-        deus = { };
         soumya = { };
       };
     };
 
-    aspects."deus@workstation".includes = [ den.aspects.claude-code ];
     aspects."soumya@workstation".includes = [ den.aspects.claude-code ];
 
     aspects.workstation = {

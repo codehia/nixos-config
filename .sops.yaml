@@ -16,7 +16,6 @@ creation_rules:
       - age:
           - *thinkpad
           - *personal
-          - *workstation
   - path_regex: secrets/soumya\.yaml$
     key_groups:
       - age:

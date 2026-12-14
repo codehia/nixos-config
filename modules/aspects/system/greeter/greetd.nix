@@ -1,7 +1,7 @@
 # Greeter aspect: greetd session manager.
 # Hosts set settings.greetd.{user,session}. initial_session auto-logs `user` into
 # `session` (a command whose binary is in /run/current-system/sw/bin).
-{ lib, ... }:
+{ den, lib, ... }:
 {
   den.aspects.greetd = {
     settings = {
@@ -15,17 +15,18 @@
       };
     };
 
+    includes = [ den.aspects.greetd.autologin ];
+
     # default_session (the greeter after logout) comes from dms-greeter (dms.nix).
-    nixos =
+    nixos.services.greetd.enable = true;
+
+    # Autologin on boot.
+    autologin.nixos =
       { host, ... }:
       {
-        services.greetd = {
-          enable = true;
-          # Autologin on boot.
-          settings.initial_session = {
-            command = "/run/current-system/sw/bin/${host.settings.greetd.session}";
-            inherit (host.settings.greetd) user;
-          };
+        services.greetd.settings.initial_session = {
+          command = "/run/current-system/sw/bin/${host.settings.greetd.session}";
+          inherit (host.settings.greetd) user;
         };
       };
   };
