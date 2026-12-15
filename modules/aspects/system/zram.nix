@@ -1,5 +1,4 @@
-# Compressed swap in RAM using lz4. Currently on personal + thinkpad;
-# intended for all machines eventually.
+# Compressed swap in RAM using lz4. On every host (base-system).
 {
   den.aspects.zram = {
     nixos.zramSwap = {

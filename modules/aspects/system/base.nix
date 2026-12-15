@@ -10,7 +10,7 @@
       den.aspects.disko
       den.aspects.nix-tools
       den.aspects.zram
-      # nixos halves of aspects users also include (homeManager halves land per user)
+      # these also have homeManager halves, delivered to every user on the host
       den.aspects.secrets
       den.aspects.ssh
       den.aspects.base-packages
