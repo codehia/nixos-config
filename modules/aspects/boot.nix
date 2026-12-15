@@ -1,5 +1,4 @@
-{ lib, ... }:
-{
+{ lib, ... }: {
   den.aspects.boot = {
     settings.plymouthTheme = lib.mkOption {
       type = lib.types.str;

@@ -1,5 +1,5 @@
 # yazi — terminal file manager with preview support.
-# Catppuccin Mocha theming via catppuccin/nix (stylix target disabled in appearance.nix).
+# Themed by stylix.
 # Shell wrapper "y" changes cwd on exit.
 {
   den.aspects.shell-tools = {
