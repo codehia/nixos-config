@@ -32,8 +32,8 @@ return {
     })
 
     -- Mini.statusline — layout via the documented config.content.active.
-    -- MiniStatuslineMacro / MiniStatuslineSearch colours live in tokyonight's
-    -- on_highlights (plugins/ui.lua) so they survive :colorscheme reloads.
+    -- MiniStatuslineMacro / MiniStatuslineSearch colours live in rose-pine's
+    -- highlight_groups (plugins/ui.lua) so they survive :colorscheme reloads.
     local statusline = require('mini.statusline')
 
     local function section_macro()

@@ -153,8 +153,8 @@ with pkgs.vimPlugins;
     data = markview-nvim;
     lazy = false;
   };
-  tokyonight = {
-    data = tokyonight-nvim;
+  rose-pine = {
+    data = rose-pine;
     lazy = false;
   };
   nvim-highlight-colors = {

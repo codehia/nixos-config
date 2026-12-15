@@ -4,30 +4,22 @@
 
 return {
   -- ---------------------------------------------------------------------------
-  -- Colorscheme — tokyonight
+  -- Colorscheme — rose-pine
   -- ---------------------------------------------------------------------------
   {
-    'tokyonight.nvim',
+    'rose-pine',
     lazy = false,
     priority = 1000,
     after = function()
-      require('tokyonight').setup({
-        style = 'night',
-        terminal_colors = false,
-        -- plugins.all defaults to true when lazy.nvim is not loaded (we use lze).
-        -- All 80+ integrations (navic, telescope, blink-cmp, treesitter, gitsigns,
-        -- which-key, noice, trouble, indent-blankline, mini, etc.) auto-enabled.
-        on_highlights = function(hl, c)
-          hl.GitSignsAdd = { fg = c.git.add, bold = true }
-          hl.GitSignsChange = { fg = c.git.change, bold = true }
-          hl.GitSignsDelete = { fg = c.git.delete, bold = true }
-          -- Topdelete/Changedelete link to Delete/Change (gitsigns default links)
-          -- custom mini.statusline sections (plugins/mini.lua)
-          hl.MiniStatuslineMacro = { fg = c.orange, bg = c.bg_highlight, bold = true }
-          hl.MiniStatuslineSearch = { fg = c.bg, bg = c.orange }
-        end,
+      require('rose-pine').setup({
+        variant = 'main',
+        highlight_groups = {
+          -- our own mini.statusline sections (plugins/mini.lua); the theme has no colors for them
+          MiniStatuslineMacro = { fg = 'gold', bg = 'overlay', bold = true },
+          MiniStatuslineSearch = { fg = 'base', bg = 'gold' },
+        },
       })
-      vim.cmd.colorscheme('tokyonight')
+      vim.cmd.colorscheme('rose-pine')
     end,
   },
   -- ---------------------------------------------------------------------------
