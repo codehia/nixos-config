@@ -1,6 +1,6 @@
 # DankMaterialShell.
-#   den.aspects.dms      — NixOS module: system services + nixpkgs-unstable dux-shell. Host includes.
-#   den.aspects.dms-home — per-user HM config; laptop bits when the host has den.aspects.laptop. User includes.
+#   den.aspects.dms        — system services + nixpkgs-unstable dux-shell, and the HM config of every user on the host.
+#   den.aspects.dms.laptop — laptop-only bits. Included by den.aspects.laptop.
 # HM reuses the NixOS package via osConfig, and the HM dms service loads the patched QML (dmsShellDir).
 { den, inputs, ... }:
 let
@@ -29,7 +29,7 @@ let
         --replace-fail pam_deny.so ${pkgs.pam}/lib/security/pam_deny.so
     '';
 
-  # dms-home's home-manager module. `host` comes from den's class-module injection.
+  # The dms aspect's home-manager module. `host` comes from den's class-module injection.
   dmsHome =
     {
       host,
@@ -201,8 +201,91 @@ in
 
   den.aspects = {
     dms = {
-      # Every user of a host with DMS gets the home half; it reads the
-      # programs.dank-material-shell option this aspect's nixos half declares.
+      keybinds = [
+        {
+          mods = "super";
+          key = "space";
+          cmd = "dms ipc launcher toggle";
+          desc = "App launcher";
+        }
+
+        # Media / brightness
+        {
+          mods = "none";
+          key = "F1";
+          cmd = "dms ipc audio mute";
+          desc = "Mute audio";
+        }
+        {
+          mods = "none";
+          key = "F2";
+          cmd = "dms ipc audio decrement 5";
+          desc = "Volume down";
+        }
+        {
+          mods = "none";
+          key = "F3";
+          cmd = "dms ipc audio increment 5";
+          desc = "Volume up";
+        }
+        {
+          mods = "none";
+          key = "F4";
+          cmd = "dms ipc audio micmute";
+          desc = "Mute microphone";
+        }
+        {
+          mods = "none";
+          key = "F5";
+          cmd = "dms ipc brightness decrement 10 backlight:amdgpu_bl1";
+          desc = "Brightness down";
+        }
+        {
+          mods = "none";
+          key = "F6";
+          cmd = "dms ipc brightness increment 10 backlight:amdgpu_bl1";
+          desc = "Brightness up";
+        }
+
+        # DMS toggles
+        {
+          mods = "super+shift";
+          key = "p";
+          cmd = "dms ipc powermenu toggle";
+          desc = "Power menu";
+        }
+        {
+          mods = "super+shift";
+          key = "d";
+          cmd = "dms ipc notifications toggleDoNotDisturb";
+          desc = "Toggle Do Not Disturb";
+        }
+        {
+          mods = "super+shift";
+          key = "i";
+          cmd = "dms ipc notepad toggle";
+          desc = "Notepad";
+        }
+        {
+          mods = "super+shift";
+          key = "v";
+          cmd = "dms ipc clipboard toggle";
+          desc = "Clipboard history";
+        }
+        {
+          mods = "super+shift";
+          key = "b";
+          cmd = "dms ipc notifications toggle";
+          desc = "Notification center";
+        }
+        {
+          mods = "super+shift";
+          key = "g";
+          cmd = "dms ipc control-center toggle";
+          desc = "Control center";
+        }
+      ];
+
       nixos =
         {
           host,
@@ -252,60 +335,39 @@ in
           # DMS enables power-profiles-daemon by default, which conflicts with TLP.
           services.power-profiles-daemon.enable = false;
         };
-    };
 
-    dms-home = {
+      # Every user of a host with DMS gets the home half; it reads the
+      # programs.dank-material-shell option this aspect's nixos half declares.
       homeManager = dmsHome;
 
-      # Laptop-only DMS bits. Delivered to every user on hosts with both dms and
-      # laptop (policy.when in den.schema.user.includes below).
-      laptop.homeManager =
-        { pkgs, ... }:
-        let
-          # Same shape as dmenu-menus.nix, but laptop-only (needs BAT0).
-          batteryMenu = pkgs.writeShellApplication {
-            name = "menu-battery";
-            runtimeInputs = with pkgs; [
-              coreutils
-              libnotify
-            ];
-            text = builtins.readFile ./menus/battery.sh;
-          };
-        in
-        {
-          home.packages = [ batteryMenu ];
-          xdg.desktopEntries.menu-battery = {
+      # Laptop-only DMS bits. Included by den.aspects.laptop.
+      laptop = {
+        menus = [
+          {
+            id = "battery";
             name = "Battery";
             comment = "Health mode or full charge";
             icon = "battery";
-            exec = "menu-battery";
-            terminal = false;
-          };
+            deps = [ "libnotify" ];
+          }
+        ];
 
-          programs.dank-material-shell.plugins.dankBatteryAlerts = {
-            src =
-              pkgs.fetchFromGitHub {
-                owner = "AvengeMedia";
-                repo = "dms-plugins";
-                rev = "a759ddfccb021ef7e6824685e7a1c3728170977e";
-                hash = "sha256-s6zQvPoTaJYMA8A/vUEgQhTE/VhQJZwcGw1ET6bOYKg=";
-              }
-              + "/DankBatteryAlerts";
-            settings.warningThreshold = 15;
+        homeManager =
+          { pkgs, ... }:
+          {
+            programs.dank-material-shell.plugins.dankBatteryAlerts = {
+              src =
+                pkgs.fetchFromGitHub {
+                  owner = "AvengeMedia";
+                  repo = "dms-plugins";
+                  rev = "a759ddfccb021ef7e6824685e7a1c3728170977e";
+                  hash = "sha256-s6zQvPoTaJYMA8A/vUEgQhTE/VhQJZwcGw1ET6bOYKg=";
+                }
+                + "/DankBatteryAlerts";
+              settings.warningThreshold = 15;
+            };
           };
-        };
+      };
     };
   };
-
-  den.schema.user.includes = [
-    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.dms) {
-      includes = [ den.aspects.dms-home ];
-    })
-    (den.lib.policy.when
-      ({ host, ... }: host.hasAspect den.aspects.dms && host.hasAspect den.aspects.laptop)
-      {
-        includes = [ den.aspects.dms-home.laptop ];
-      }
-    )
-  ];
 }

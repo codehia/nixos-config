@@ -256,31 +256,10 @@ end
 local exec = hl.dsp.exec_cmd
 -- `description` shows in the DMS keybind cheatsheet (SUPER + /)
 
--- DMS (same binds as wayland/_dms-binds.nix, which mango uses — keep in sync)
-hl.bind('SUPER + space', exec('dms ipc launcher toggle'), { description = 'App launcher' })
-hl.bind('F1', exec('dms ipc audio mute'), { description = 'Mute audio' })
-hl.bind('F2', exec('dms ipc audio decrement 5'), { description = 'Volume down' })
-hl.bind('F3', exec('dms ipc audio increment 5'), { description = 'Volume up' })
-hl.bind('F4', exec('dms ipc audio micmute'), { description = 'Mute microphone' })
-hl.bind('F5', exec('dms ipc brightness decrement 10 backlight:amdgpu_bl1'), { description = 'Brightness down' })
-hl.bind('F6', exec('dms ipc brightness increment 10 backlight:amdgpu_bl1'), { description = 'Brightness up' })
-hl.bind('SUPER + SHIFT + P', exec('dms ipc powermenu toggle'), { description = 'Power menu' })
-hl.bind(
-  'SUPER + SHIFT + D',
-  exec('dms ipc notifications toggleDoNotDisturb'),
-  { description = 'Toggle Do Not Disturb' }
-)
-hl.bind('SUPER + SHIFT + I', exec('dms ipc notepad toggle'), { description = 'Notepad' })
-hl.bind('SUPER + SHIFT + V', exec('dms ipc clipboard toggle'), { description = 'Clipboard history' })
-hl.bind('SUPER + SHIFT + B', exec('dms ipc notifications toggle'), { description = 'Notification center' })
-hl.bind('SUPER + SHIFT + G', exec('dms ipc control-center toggle'), { description = 'Control center' })
+-- Launcher, media, DMS, menu-*, terminal and browser binds, shared with mango.
+-- Generated from the `keybinds` quirk by hyprland.nix.
+require('shared-keybinds')
 hl.bind('SUPER + slash', exec('dms ipc call keybinds toggle hyprland'), { description = 'Keybind cheatsheet' })
-hl.bind('SUPER + D', exec('menu-projects'), { description = 'Projects' })
-hl.bind('SUPER + A', exec('menu-audio'), { description = 'Audio output' })
-hl.bind('SUPER + S', exec('menu-tmux'), { description = 'tmux sessions' })
-hl.bind('SUPER + R', exec('menu-nixos'), { description = 'NixOS' })
-hl.bind('SUPER + Escape', exec('menu-kill'), { description = 'Kill process' })
-hl.bind('SUPER + I', exec('menu-notes'), { description = "Notes (today's journal)" })
 
 for i = 1, 5 do
   local n = tostring(i)
@@ -292,10 +271,6 @@ for i = 1, 5 do
     { description = 'Send window to workspace (stay)' }
   )
 end
-
--- Apps
-hl.bind('SUPER + SHIFT + Return', exec('ghostty'), { description = 'Terminal' })
-hl.bind('SUPER + W', exec('default-browser'), { description = 'Browser' })
 
 -- Master layout
 hl.bind('SUPER + M', hl.dsp.layout('focusmaster'), { description = 'Focus master' })

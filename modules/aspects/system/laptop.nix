@@ -17,6 +17,7 @@
       den.aspects.tlp
       den.aspects.upower
       den.aspects.libinput
+      den.aspects.dms.laptop
     ];
   };
 }

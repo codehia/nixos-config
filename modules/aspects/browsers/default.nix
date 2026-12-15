@@ -1,13 +1,6 @@
 { den, lib, ... }:
-let
-  zen = import ./_zen.nix;
-  helium = import ./_helium.nix;
-in
 {
-  flake-file.inputs = {
-    zen-browser = zen.flakeInput;
-    helium = helium.flakeInput;
-  };
+  den.quirks.browsers.description = "Installed browsers the default can be picked from";
 
   den.aspects.browser = {
     settings = {
@@ -17,7 +10,7 @@ in
           "helium"
         ];
         default = "helium";
-        description = "Default browser (mimeApps, $BROWSER, WM launch bind); see _<name>.nix.";
+        description = "Default browser (mimeApps, $BROWSER, WM launch bind); see <name>.nix.";
       };
       extra = lib.mkOption {
         type = lib.types.listOf lib.types.str;
@@ -26,19 +19,34 @@ in
       };
     };
 
-    includes = [ (den.batteries.unfree [ "google-chrome" ]) ];
+    includes = [
+      den.aspects.browser.zen
+      den.aspects.browser.helium
+      (den.batteries.unfree [ "google-chrome" ])
+    ];
+
+    keybinds = [
+      {
+        mods = "super";
+        key = "w";
+        cmd = "default-browser";
+        desc = "Browser";
+      }
+    ];
 
     homeManager =
       {
         host,
         pkgs,
-        inputs',
+        browsers,
         ...
       }:
       let
         # settings.browser.default picks the mimeApps, $BROWSER and the
         # `default-browser` launcher the WM binds call.
-        browser = { inherit zen helium; }.${host.settings.browser.default};
+        browser = lib.findFirst (
+          entry: entry.name == host.settings.browser.default
+        ) (throw "settings.browser.default: no such browser") browsers;
       in
       {
         xdg.mimeApps = {
@@ -54,8 +62,6 @@ in
         home = {
           sessionVariables.BROWSER = browser.command;
           packages = [
-            (zen.package inputs')
-            (helium.package inputs')
             (pkgs.writeShellScriptBin "default-browser" ''exec ${browser.command} "$@"'')
           ]
           ++ map (name: pkgs.${name}) host.settings.browser.extra;

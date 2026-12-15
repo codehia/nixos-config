@@ -6,7 +6,8 @@
       den.aspects.pipewire
       den.aspects.graphics
       den.aspects.greetd
-      den.aspects.wm-sessions
+      den.aspects.hyprland
+      den.aspects.mangowc
       den.aspects.dms
       den.aspects.fonts
       den.aspects.gnome-keyring

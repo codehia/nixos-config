@@ -1,11 +1,9 @@
 # MangoWC compositor — lightweight Wayland compositor based on dwl.
-# System half (binary + session entry via programs.mango) lives in den.aspects.wm-sessions;
-# the HM half (generated ~/.config/mango/config.conf) reaches every user via
-# den.aspects.wm-configs (den.schema.user.includes).
+# System half: binary + session entry via programs.mango. HM half: generated
+# ~/.config/mango/config.conf, for every user on the host (host-aspects, schema.nix).
 #
-# NOTE: unlike the other WM aspects, all settings live in this single file — the HM
-# module's structured `settings` option is a oneOf type that permits only ONE
-# definition, so the old multi-file collector split cannot merge it.
+# NOTE: all settings live in this single file — the HM module's structured `settings`
+# option is a oneOf type that permits only ONE definition, so it can't be split.
 { den, inputs, ... }:
 # MangoWC uses 5 workspace tags + tag 6 as a window stash. Tag count is now a
 # runtime option (`tag_num` in settings below) — mango exposes `config.tag_num`,
@@ -22,9 +20,7 @@
   };
 
   den.aspects = {
-    wm-configs.includes = [ den.aspects.mangowc ];
-
-    wm-sessions = {
+    mangowc = {
       nixos =
         { pkgs, ... }:
         {
@@ -34,14 +30,13 @@
             package = pkgs.unstable.mango; # Hydra-cached release instead of building the flake's HEAD
           };
         };
-    };
 
-    mangowc = {
       homeManager =
         {
           lib,
           pkgs,
           osConfig,
+          keybinds,
           ...
         }:
         let
@@ -50,10 +45,10 @@
             super = "SUPER";
             "super+shift" = "SUPER+SHIFT";
           };
-          dmsBinds = map (
+          sharedBinds = map (
             b:
             "${mangoMods.${b.mods}},${if b.key == "space" then "SPACE" else b.key},spawn,${b.cmd} # ${b.desc}"
-          ) (import ../_dms-binds.nix);
+          ) keybinds;
 
           # Trailing ` # text` is a description for the DMS keybind cheatsheet; mango's
           # remove_comment() strips everything after a whitespace-preceded `#`.
@@ -324,12 +319,10 @@
 
               ### Keybindings — canonical Hyprland scheme wherever mango has an equivalent
               bind =
-                dmsBinds
+                sharedBinds
                 ++ workspaceBinds
                 ++ [
-                  # Application launchers (launcher: dmsBinds)
-                  "SUPER+SHIFT,Return,spawn,ghostty # Terminal"
-                  "SUPER,w,spawn,default-browser # Browser"
+                  # Launcher, terminal, browser: sharedBinds
                   "SUPER,slash,spawn,dms ipc call keybinds toggle mangowc # Keybind cheatsheet"
 
                   # Window management
@@ -382,7 +375,7 @@
                   # Alt-Tab cycling
                   "ALT,Tab,focusstack,next # Cycle windows"
 
-                  # Media/brightness + DMS toggles: dmsBinds (wayland/_dms-binds.nix)
+                  # Media/brightness + DMS toggles: sharedBinds (keybinds quirk)
 
                   # Screenshots
                   "SUPER,p,spawn,${screenshotFull} # Screenshot: full screen"

@@ -1,16 +1,25 @@
-# Settings shared by every WM. Users on a host with den.aspects.wm-sessions (via
-# graphical-session) get den.aspects.wm-configs through the policy below, so this
-# applies whichever compositor is picked at the greeter.
-{ den, ... }:
+# Settings shared by every WM, whichever compositor is picked at the greeter.
+{ den, lib, ... }:
 {
-  den.aspects = {
-    # Electron/Chromium apps run natively on Wayland under all compositors.
-    wm-configs.homeManager.home.sessionVariables.NIXOS_OZONE_WL = "1";
+  # Aspects emit `keybinds`; each WM aspect turns the list into its own bind syntax.
+  den.quirks.keybinds = {
+    description = "Keybinds shared by every WM";
+    type = lib.types.submodule {
+      options = {
+        mods = lib.mkOption {
+          type = lib.types.enum [
+            "none"
+            "super"
+            "super+shift"
+          ];
+        };
+        key = lib.mkOption { type = lib.types.str; }; # keysym
+        cmd = lib.mkOption { type = lib.types.str; };
+        desc = lib.mkOption { type = lib.types.str; }; # shown in the DMS cheatsheet
+      };
+    };
   };
 
-  den.schema.user.includes = [
-    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.wm-sessions) {
-      includes = [ den.aspects.wm-configs ];
-    })
-  ];
+  # Electron/Chromium apps run natively on Wayland under all compositors.
+  den.aspects.graphical-session.homeManager.home.sessionVariables.NIXOS_OZONE_WL = "1";
 }

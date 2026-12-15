@@ -1,5 +1,14 @@
 {
   den.aspects.terminal = {
+    keybinds = [
+      {
+        mods = "super+shift";
+        key = "Return";
+        cmd = "ghostty";
+        desc = "Terminal";
+      }
+    ];
+
     homeManager =
       { pkgs, ... }:
       {
