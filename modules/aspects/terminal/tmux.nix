@@ -13,60 +13,52 @@
           newSession = true;
           tmuxp.enable = true;
           plugins = with pkgs.tmuxPlugins; [
-            dotbar
+            # dotbar # replaced by rose-pine + mode-indicator (rose-pine.nix)
             sensible
             tmux-fzf
-            {
-              plugin = tmux-which-key;
-              # store path is read-only; plugin must write config.yaml under XDG dirs
-              # XDG copies keep the store's read-only mode, so the rebuild can't overwrite
-              # init.tmux and aborts before binding; use the prebuilt default menu instead.
-              extraConfig = ''
-                set -g @tmux-which-key-xdg-enable 1
-                set -g @tmux-which-key-disable-autobuild 1
-              '';
-            }
           ];
           extraConfig = ''
             TMUX_FZF_OPTIONS="-p -w 90% -h 80% -m"
 
             # split current window horizontally
-            bind - split-window -v
+            bind -N "Split: new pane below" - split-window -v
             # split current window vertically
-            bind _ split-window -h
+            bind -N "Split: new pane on the right" _ split-window -h
 
             # pane navigation
-            bind h select-pane -L  # move left
-            bind j select-pane -D  # move down
-            bind k select-pane -U  # move up
-            bind l select-pane -R  # move right
-            bind > swap-pane -D       # swap current pane with the next one
-            bind < swap-pane -U       # swap current pane with the previous one
+            bind -N "Pane left" h select-pane -L  # move left
+            bind -N "Pane down" j select-pane -D  # move down
+            bind -N "Pane up" k select-pane -U  # move up
+            bind -N "Pane right" l select-pane -R  # move right
+            bind -N "Swap pane with the next one" > swap-pane -D       # swap current pane with the next one
+            bind -N "Swap pane with the previous one" < swap-pane -U       # swap current pane with the previous one
 
             # maximize current pane (toggle)
-            bind + resize-pane -Z
+            bind -N "Zoom pane (toggle)" + resize-pane -Z
 
             # pane resizing
-            bind -r H resize-pane -L 2
-            bind -r J resize-pane -D 2
-            bind -r K resize-pane -U 2
-            bind -r L resize-pane -R 2
+            bind -N "Resize pane left" -r H resize-pane -L 2
+            bind -N "Resize pane down" -r J resize-pane -D 2
+            bind -N "Resize pane up" -r K resize-pane -U 2
+            bind -N "Resize pane right" -r L resize-pane -R 2
 
             # window navigation
             unbind N
             unbind P
-            bind -r P previous-window # select previous window
-            bind -r N next-window     # select next window
-            bind Tab last-window      # move to last active window
+            bind -N "Previous window" -r P previous-window # select previous window
+            bind -N "Next window" -r N next-window     # select next window
+            bind -N "Last active window" Tab last-window      # move to last active window
 
             # Toggle status bar
-            bind-key b set-option status
+            bind-key -N "Status bar on/off" b set-option status
             # Toggle mouse on/off
-            bind-key m  set-option -g mouse \; display-message 'Mouse #{?mouse,on,off}'
+            bind-key -N "Mouse on/off" m  set-option -g mouse \; display-message 'Mouse #{?mouse,on,off}'
+
+            # searchable list of all prefix keys; look-up only, Enter runs nothing
+            bind -N "Search keybindings" Space display-popup -E -w 80% -h 80% "tmux list-keys -Na -T prefix | fzf --reverse --no-scrollbar --no-separator --gutter ' ' --prompt='keys> '"
 
             # -- display -------------------------------------------------------------------
-            set -g pane-active-border-style "bg=default,fg=colour166"
-            set -g pane-border-style "bg=default,fg=colour245"
+            set -g status-justify absolute-centre # window list; rose-pine sets left
             set -g pane-border-lines "double"
             set -g pane-border-status top
             set -g pane-border-format "#{?pane_active,#[reverse] #{pane_index} #{pane_current_command} #[noreverse], #{pane_index} #{pane_current_command} }"

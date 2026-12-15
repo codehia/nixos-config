@@ -56,6 +56,10 @@ in
                 # hostname written out: the plugin's own puts the icon after it (same icon and colors)
                 set -g @rose_pine_status_right_prepend_section '#[fg=#${colors.base04}]󰒋 #[fg=#${colors.base05}]#H '
                 set -g @rose_pine_directory 'on'
+                # popups: the plugin leaves tmux's grey default
+                set -g popup-style 'fg=#${colors.base05},bg=#${colors.base00}'
+                set -g popup-border-style 'fg=#${colors.base03},bg=#${colors.base00}'
+                set -g popup-border-lines rounded
               '';
             }
             # After rose-pine: fills in the placeholder above. W: waiting after the prefix key,
