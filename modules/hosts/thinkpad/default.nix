@@ -1,5 +1,5 @@
 # Thinkpad host — aspect definition + host declaration.
-# Hardware and disko configs are _-prefixed (excluded from import-tree) and imported explicitly.
+# Hardware and disko configs live in ./_nixos, imported by den's import-tree battery (schema.nix).
 { den, ... }:
 {
   den = {
@@ -7,7 +7,6 @@
       settings = {
         greetd = {
           user = "deus";
-          session = "uwsm start hyprland-uwsm.desktop";
         };
       };
       users = {
@@ -17,20 +16,12 @@
     };
 
     aspects = {
-      # deus on this host only (den host-qualified aspect).
-      "deus@thinkpad".includes = [ den.aspects.gaming ];
-      "soumya@thinkpad".includes = [ den.aspects.claude-code ];
-
       thinkpad = {
         excludes = [ den.aspects.greetd.autologin ];
 
         nixos =
           { ... }:
           {
-            imports = [
-              ./_hardware-configuration.nix
-              ./_disko-config.nix
-            ];
             networking.networkmanager.wifi.powersave = false;
 
             # Built-in keyboard: Caps Lock (scancode 3a) sends Esc. Kernel-level, so it

@@ -1,13 +1,5 @@
-{ den, lib, ... }:
 {
   den.aspects.tailscale = {
-    # Tailnet operator: may run `tailscale` without sudo.
-    # Defaults to the greeter's autologin user (schema.nix); a host can override it.
-    settings.operator = lib.mkOption {
-      type = lib.types.str;
-      description = "User set as tailscale --operator.";
-    };
-
     nixos =
       {
         config,
@@ -20,7 +12,8 @@
           enable = true;
           package = pkgs.unstable.tailscale;
           openFirewall = true;
-          extraSetFlags = [ "--operator=${host.settings.tailscale.operator}" ];
+          # Runs `tailscale` without sudo until someone logs in (PAM rule below).
+          extraSetFlags = [ "--operator=${host.settings.greetd.user}" ];
         };
         networking.firewall = {
           trustedInterfaces = [ "tailscale0" ];
@@ -42,7 +35,7 @@
     # Trayscale tray icon at login via XDG autostart (the official `tailscale systray`
     # has no Taildrop send). Every user gets it; Trayscale, the Nautilus extension and
     # `tailscale file get` work fully only for the operator.
-    tray.homeManager =
+    homeManager =
       {
         pkgs,
         osConfig,
@@ -91,10 +84,4 @@
         };
       };
   };
-
-  den.schema.user.includes = [
-    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.tailscale) {
-      includes = [ den.aspects.tailscale.tray ];
-    })
-  ];
 }

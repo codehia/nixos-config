@@ -1,5 +1,5 @@
 # Personal host — aspect definition + host declaration.
-# Hardware and disko configs are _-prefixed (excluded from import-tree) and imported explicitly.
+# Hardware and disko configs live in ./_nixos, imported by den's import-tree battery (schema.nix).
 { den, ... }:
 {
   den = {
@@ -7,27 +7,16 @@
       settings = {
         greetd = {
           user = "deus";
-          # Starts the greeter's "Hyprland" entry (hyprland.nix); uwsm re-reads its args.
-          session = "uwsm start hyprland-uwsm.desktop";
         };
       };
       users.deus = { };
     };
 
     aspects = {
-      # deus on this host only (den host-qualified aspect).
-      "deus@personal".includes = [
-        den.aspects.gaming
-      ];
-
       personal = {
         nixos =
           { config, ... }:
           {
-            imports = [
-              ./_hardware-configuration.nix
-              ./_disko-config.nix
-            ];
             boot = {
               # Memtest86+ entry in the systemd-boot menu.
               loader.systemd-boot.memtest86.enable = true;

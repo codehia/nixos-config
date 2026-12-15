@@ -56,7 +56,7 @@
         ];
       };
 
-    users.homeManager =
+    homeManager =
       { config, ... }:
       {
         imports = [ inputs.sops-nix.homeManagerModules.sops ];
@@ -65,10 +65,4 @@
         };
       };
   };
-
-  den.schema.user.includes = [
-    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.secrets) {
-      includes = [ den.aspects.secrets.users ];
-    })
-  ];
 }

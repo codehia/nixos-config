@@ -1,5 +1,5 @@
 # Greeter aspect: greetd session manager.
-# Hosts set settings.greetd.{user,session}. initial_session auto-logs `user` into
+# Hosts set settings.greetd.user. initial_session auto-logs `user` into
 # `session` (a command whose binary is in /run/current-system/sw/bin).
 { den, lib, ... }:
 {
@@ -11,6 +11,8 @@
       };
       session = lib.mkOption {
         type = lib.types.str;
+        # The greeter's "Hyprland" entry (hyprland.nix); uwsm re-reads its args.
+        default = "uwsm start hyprland-uwsm.desktop";
         description = "Auto-login session: a command whose binary is in /run/current-system/sw/bin.";
       };
     };

@@ -65,7 +65,7 @@
       };
 
       # --- SLOW DRIVE (archive & backups) ---
-      # Swap removed — zramSwap handles memory pressure (see personal.nix).
+      # Swap removed — zramSwap handles memory pressure (den.aspects.zram).
       # Subvolumes can be extended as needed without repartitioning.
       slow = {
         type = "disk";

@@ -18,17 +18,10 @@
         # Closed host entities: a mistyped top-level host key is an error, not ignored.
         isStrict = true;
 
-        includes = [ den.batteries.mutual-provider ];
-
-        # Group-level settings default: the tailscale operator is the greeter's
-        # autologin user unless the host sets settings.tailscale.operator itself.
-        imports = [
-          (
-            { config, lib, ... }:
-            {
-              config.settings.tailscale.operator = lib.mkDefault config.settings.greetd.user;
-            }
-          )
+        includes = [
+          den.batteries.mutual-provider
+          # hosts/<name>/_nixos/*.nix: hardware and disko modules of each host.
+          (den.batteries.import-tree.provides.host ./hosts)
         ];
 
         options.settings = lib.mkOption {
@@ -39,9 +32,18 @@
       };
 
       user = {
-        # Default all users to homeManager class unless explicitly overridden.
-        # CRITICAL: without it no user has the homeManager class, so home-manager.enable defaults to false.
-        config.classes = lib.mkDefault [ "homeManager" ];
+        # Closed user entities: a mistyped user key is an error, not ignored.
+        isStrict = true;
+
+        # Default all users to the user and homeManager classes unless explicitly overridden.
+        # CRITICAL: without homeManager no user has the homeManager class, so home-manager.enable defaults to false.
+        config.classes = lib.mkDefault [
+          "user"
+          "homeManager"
+        ];
+
+        # Every user gets the user and homeManager content of the aspects on their host.
+        includes = [ den.batteries.host-aspects ];
       };
     };
   };

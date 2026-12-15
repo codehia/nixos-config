@@ -8,6 +8,7 @@
       den.aspects.graphical-session
       den.aspects.tailscale
       den.aspects.desktop-services
+      den.aspects.avatar
       den.aspects.dev-tools # docker; delivers its home half to the host's users
     ];
   };

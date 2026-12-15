@@ -1,4 +1,3 @@
-{ den, ... }:
 {
   den.aspects.base-packages = {
     nixos =
@@ -10,7 +9,7 @@
         ];
       };
 
-    users.homeManager =
+    homeManager =
       { pkgs, ... }:
       {
         home.packages = with pkgs; [
@@ -30,10 +29,4 @@
         };
       };
   };
-
-  den.schema.user.includes = [
-    (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.base-packages) {
-      includes = [ den.aspects.base-packages.users ];
-    })
-  ];
 }

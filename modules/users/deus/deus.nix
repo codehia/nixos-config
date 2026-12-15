@@ -12,27 +12,8 @@
       den.aspects.media
       den.aspects.zoom
       den.aspects.qbittorrent
+      den.aspects.gaming
     ];
-
-    provides.to-hosts.nixos.systemd.tmpfiles.settings.avatars = {
-      "/var/lib/AccountsService/icons/deus"."L+".argument = "${./deus.jpg}";
-      "/var/lib/AccountsService/users/deus".f = {
-        mode = "0600";
-        argument = ''
-          [User]
-          Icon=/var/lib/AccountsService/icons/deus
-        '';
-      };
-    };
-
-    user = {
-      extraGroups = [ "greeter" ];
-      description = "Soumyaranjan Acharya";
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF8QcSgwXXrWmVdjcDcKZbBPkQWybWAZih/8YjFno+cK dev@sacharya.dev"
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIv1y8DzCwaUGK6DO+64qjctEC1Aia0LW/jhLhrYGSUB soumya@workstation"
-      ];
-    };
 
     homeManager.programs.git.settings.user = {
       name = "codehia";
