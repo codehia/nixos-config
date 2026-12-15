@@ -5,6 +5,7 @@
   den = {
     hosts.x86_64-linux.workstation = {
       settings = {
+        boot.plymouthTheme = "hexagon_dots";
         greetd = {
           user = "soumya";
         };

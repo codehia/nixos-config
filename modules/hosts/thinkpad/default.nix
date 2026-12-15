@@ -5,6 +5,7 @@
   den = {
     hosts.x86_64-linux.thinkpad = {
       settings = {
+        boot.plymouthTheme = "red_loader";
         greetd = {
           user = "deus";
         };

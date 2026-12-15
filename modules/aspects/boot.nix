@@ -1,9 +1,16 @@
+{ lib, ... }:
 {
   den.aspects.boot = {
+    settings.plymouthTheme = lib.mkOption {
+      type = lib.types.str;
+      default = "connect";
+      description = "Boot splash: a theme name from adi1090x-plymouth-themes.";
+    };
+
     nixos =
-      { pkgs, ... }:
+      { host, pkgs, ... }:
       let
-        theme = with pkgs; [ (adi1090x-plymouth-themes.override { selected_themes = [ "connect" ]; }) ];
+        theme = host.settings.boot.plymouthTheme;
       in
       {
         console = {
@@ -21,8 +28,10 @@
           };
           plymouth = {
             enable = true;
-            theme = "connect";
-            themePackages = theme;
+            inherit theme;
+            themePackages = [
+              (pkgs.adi1090x-plymouth-themes.override { selected_themes = [ theme ]; })
+            ];
           };
           kernelParams = [
             "quiet"
