@@ -325,7 +325,7 @@
       "row": 5
     }
   ],
-  "currentThemeCategory": "custom",
+  "currentThemeCategory": "registry",
   "currentThemeName": "custom",
   "cursorSettings": {
     "dwl": {
@@ -349,7 +349,6 @@
   "customPowerActionPowerOff": "",
   "customPowerActionReboot": "",
   "customPowerActionSuspend": "",
-  "customThemeFile": "/home/deus/.config/dms/themes/catppuccin/theme.json",
   "dankLauncherV2BorderColor": "primary",
   "dankLauncherV2BorderEnabled": false,
   "dankLauncherV2BorderThickness": 2,

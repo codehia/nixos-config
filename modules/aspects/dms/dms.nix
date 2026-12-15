@@ -4,7 +4,8 @@
 # HM reuses the NixOS package via osConfig, and the HM dms service loads the patched QML (dmsShellDir).
 { den, inputs, ... }:
 let
-  # Matugen: runDmsMatugenTemplates must stay true, else its fallback skip list misses mango/hyprland and reloads mango on every wallpaper change.
+  # If matugen is ever re-enabled (DMS_DISABLE_MATUGEN below): runDmsMatugenTemplates must stay true, else its
+  # fallback skip list misses mango/hyprland and reloads mango on every wallpaper change.
   baseSettings = builtins.fromJSON (builtins.readFile ./dms-settings.json);
 
   # Hide mango stash tag 6 (DMS index 5) unless active. nixpkgs bakes DMS's QML into
@@ -49,7 +50,6 @@ let
         };
       settings = lib.recursiveUpdate baseSettings {
         barConfigs = map patchBarConfig baseSettings.barConfigs;
-        customThemeFile = "${config.home.homeDirectory}/.config/dms/themes/catppuccin/theme.json";
       };
 
       # Monitor (model or connector name) -> wallpaper folder in the wallpapers input.
@@ -80,8 +80,6 @@ let
     in
     {
       imports = [ inputs.dms.homeModules.dank-material-shell ];
-
-      home.file.".config/dms/themes/catppuccin/theme.json".source = ./catppuccin-theme.json;
 
       # HM can only symlink; link the Nix copy beside it and copy it in when it changes.
       xdg.stateFile."dms/session.json" = {
@@ -175,6 +173,7 @@ let
         # Bypass qt5ct: its kvantum style deadlocks quickshell (qtsvg mismatch).
         Service.Environment = [
           "QT_QPA_PLATFORMTHEME=gtk3"
+          "DMS_DISABLE_MATUGEN=1" # colors come from rose-pine.nix; the light/dark toggle still works
           "DMS_SHELL_DIR=${dmsShellDir pkgs.unstable dmsCfg.package}" # unstable: same fprintd/pam as dux-shell
         ];
         # UWSM never creates hyprland-session.target.

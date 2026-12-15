@@ -9,7 +9,6 @@
       };
       shellIntegration.mode = "no-rc no-cursor";
       extraConfig = ''
-        cursor #cccccc
         cursor_shape block
         cursor_beam_thickness 1.5
         cursor_blink_interval -1

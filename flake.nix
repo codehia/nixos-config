@@ -31,6 +31,10 @@
       url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    dms-registry = {
+      url = "github:duxlabs-dev/dux-plugin-registry";
+      flake = false;
+    };
     flake-file = {
       url = "github:denful/flake-file";
     };
