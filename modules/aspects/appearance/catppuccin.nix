@@ -1,4 +1,4 @@
-# catppuccin/nix (per-app Catppuccin modules), merged into the appearance aspect.
+# catppuccin/nix (per-app Catppuccin modules), included by the appearance aspect.
 # Off: rose-pine.nix sets the colors. `enable` switches both halves; before turning it
 # on, take out rose-pine.nix, which themes the same apps.
 { inputs, ... }:
@@ -20,7 +20,7 @@ in
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  den.aspects.appearance = {
+  den.aspects.catppuccin = {
     nixos =
       { pkgs, ... }:
       {

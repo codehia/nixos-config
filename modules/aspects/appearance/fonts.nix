@@ -1,8 +1,40 @@
-{ den, ... }:
 {
+
+  flake-file.inputs.apple-fonts = {
+    url = "github:Lyndeno/apple-fonts.nix";
+    inputs.nixpkgs.follows = "nixpkgs";
+  };
+
   den.aspects.fonts = {
+    # Home half: the fonts stylix hands to the apps it themes.
+    homeManager =
+      { pkgs, inputs', ... }:
+      let
+        apple = inputs'.apple-fonts.packages;
+      in
+      {
+        stylix.fonts = {
+          sansSerif = {
+            package = apple.sf-pro;
+            name = "SF Pro";
+          };
+          serif = {
+            package = pkgs.noto-fonts;
+            name = "Noto Serif";
+          };
+          monospace = {
+            package = apple.sf-mono;
+            name = "SF Mono";
+          };
+          emoji = {
+            package = pkgs.noto-fonts-color-emoji;
+            name = "Noto Color Emoji";
+          };
+        };
+      };
+
     nixos =
-      { pkgs, ... }:
+      { pkgs, inputs', ... }:
       {
         fonts = {
           fontconfig = {
@@ -82,23 +114,28 @@
               </fontconfig>
             '';
           };
-          packages = with pkgs; [
-            noto-fonts
-            noto-fonts-color-emoji
-            noto-fonts-monochrome-emoji
-            noto-fonts-cjk-sans
-            noto-fonts-cjk-serif
-            jetbrains-mono
-            nerd-fonts.jetbrains-mono
-            nerd-fonts.iosevka
-            font-awesome
-            material-icons
-            nerd-fonts.symbols-only
-            powerline-fonts
-          ];
+          packages =
+            with pkgs;
+            [
+              noto-fonts
+              noto-fonts-color-emoji
+              noto-fonts-monochrome-emoji
+              noto-fonts-cjk-sans
+              noto-fonts-cjk-serif
+              jetbrains-mono
+              nerd-fonts.jetbrains-mono
+              nerd-fonts.iosevka
+              font-awesome
+              material-icons
+              nerd-fonts.symbols-only
+              powerline-fonts
+            ]
+            ++ (with inputs'.apple-fonts.packages; [
+              sf-pro
+              sf-mono
+              ny
+            ]);
         };
       };
-
-    includes = [ den.aspects.apple-fonts ];
   };
 }
