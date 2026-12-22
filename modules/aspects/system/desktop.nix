@@ -9,11 +9,10 @@
       den.aspects.hyprland
       den.aspects.mangowc
       den.aspects.dms
-      den.aspects.fonts
       den.aspects.gnome-keyring
       den.aspects.core-services
       den.aspects.dconf
-      den.aspects.appearance # delivers its home half to the host's users
+      den.aspects.appearance
     ];
   };
 }
