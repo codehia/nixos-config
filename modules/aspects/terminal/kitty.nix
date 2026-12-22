@@ -3,19 +3,20 @@
     homeManager.programs.kitty = {
       enable = true;
       enableGitIntegration = true;
+      shellIntegration.mode = "no-rc no-cursor";
+      settings = {
+        cursor_shape = "block";
+        cursor_blink_interval = 0;
+        cursor = "#e0def4";
+        cursor_text_color = "#191724";
+        enable_audio_bell = false;
+        window_padding_width = 4;
+        remember_window_size = false;
+      };
       font = {
-        name = "Iosevka Nerd Font Mono";
+        name = "JetBrainsMono Nerd Font";
         size = 14;
       };
-      shellIntegration.mode = "no-rc no-cursor";
-      extraConfig = ''
-        cursor_shape block
-        cursor_beam_thickness 1.5
-        cursor_blink_interval -1
-        cursor_stop_blinking_after 15.0
-        window_padding_width 4
-        remember_window_size no
-      '';
     };
   };
 }
