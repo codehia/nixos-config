@@ -10,13 +10,12 @@
           {
             colorArg = "always";
             # Look comes from programs.delta.options (git.nix), read via git config.
-            command = "delta --paging=never";
+            command = ''delta --paging=never --features="mellow-barbet" --syntax-theme="rose-pine"'';
           }
         ];
         gui = {
           nerdFontsVersion = "3";
-          tabWidth = 2;
-          sidePanelWidth = 0.2;
+          theme.selectedLineBgColor = [ "reverse" ];
           showRootItemInFileTree = false;
         };
       };
