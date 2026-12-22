@@ -87,7 +87,6 @@
     };
     rose-pine = {
       url = "github:codehia/rose-pine-nix";
-      inputs.claude-code.follows = "claude-code";
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";

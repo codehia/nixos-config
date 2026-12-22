@@ -219,6 +219,22 @@
         "type": "github"
       }
     },
+    "claude-code-themes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795798845,
+        "narHash": "sha256-IhS0a+M4XPOqGgcDb/1zF2y629F6QyxVJOrf3Pq2vnk=",
+        "owner": "bobalki",
+        "repo": "claude-code-themes",
+        "rev": "968b699af51c62200e25858ad982f5c32e8267b5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "bobalki",
+        "repo": "claude-code-themes",
+        "type": "github"
+      }
+    },
     "claude-desktop": {
       "inputs": {
         "flake-parts": [
@@ -1216,9 +1232,7 @@
       "inputs": {
         "bat": "bat",
         "btop": "btop",
-        "claude-code": [
-          "claude-code"
-        ],
+        "claude-code-themes": "claude-code-themes",
         "dank-material-shell": "dank-material-shell",
         "delta": "delta",
         "eza": "eza",
@@ -1232,11 +1246,11 @@
         "yazi": "yazi"
       },
       "locked": {
-        "lastModified": 1797937098,
-        "narHash": "sha256-iHL7DftgIpacjQfqGxi5e3GEhx3ubWqfF/50RNgyVJo=",
+        "lastModified": 1797938706,
+        "narHash": "sha256-ECqpWVgukye1DkPj7YndqQnanqWt1v7CH5wnW8xxjSc=",
         "owner": "codehia",
         "repo": "rose-pine-nix",
-        "rev": "62bf506e00ecf2c36b9acd06f9da12146d87ccb6",
+        "rev": "18bd81e4fb2aaebf295c394f0c7d58e5ed3e7ff5",
         "type": "github"
       },
       "original": {
