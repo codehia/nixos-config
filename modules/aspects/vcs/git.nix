@@ -15,6 +15,7 @@
         git = {
           enable = true;
           settings = {
+            init.defaultBranch = "main";
             merge = {
               tool = "delta";
               conflictStyle = "zdiff3";
