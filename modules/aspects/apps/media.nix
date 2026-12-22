@@ -1,6 +1,7 @@
 { den, ... }: {
   den.aspects.media = {
     includes = [
+      den.aspects.music
       (den.batteries.unfree [
         "stremio-linux-shell"
       ])
