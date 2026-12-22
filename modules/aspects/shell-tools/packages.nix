@@ -4,7 +4,6 @@
       { pkgs, ... }:
       {
         home.packages = with pkgs; [
-          eza
           glow
           jq
           ripgrep

@@ -3,9 +3,9 @@
     homeManager =
       { pkgs, ... }:
       {
+        programs.btop.enable = true;
         home.packages = with pkgs; [
           htop
-          btop
           iotop
           iftop
           ncdu

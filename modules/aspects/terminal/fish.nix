@@ -11,12 +11,6 @@
           shellInit = ''
             set -U fish_escape_delay_ms 30
           '';
-          shellAliases = {
-            ll = "eza -l";
-            la = "eza -la";
-            lt = "eza --tree";
-            fbf = "tmuxp load fj";
-          };
           plugins = with pkgs.fishPlugins; [
             {
               name = "pure";
