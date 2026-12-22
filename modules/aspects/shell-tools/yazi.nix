@@ -1,5 +1,5 @@
 # yazi — terminal file manager with preview support.
-# Themed by stylix.
+# Themed by rose-pine-nix.
 # Shell wrapper "y" changes cwd on exit.
 {
   den.aspects.shell-tools = {
