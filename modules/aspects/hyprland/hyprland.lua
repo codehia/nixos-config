@@ -58,6 +58,10 @@ hl.config({
     enable_swallow = true,
     vrr = 2,
     enable_anr_dialog = true,
+    -- A click (notification, link) brings its window forward; other requests only mark it urgent.
+    -- If an app still jumps in uninvited, add:
+    -- hl.window_rule({ match = { class = 'APP' }, focus_on_activate = false })
+    focus_on_activate = true,
     on_focus_under_fullscreen = 1, -- monocle: focused window takes over the maximize
     anr_missed_pings = 15,
   },
@@ -139,6 +143,10 @@ local SCRATCHPADS = {
   slack = { class = 'Slack', cmd = 'slack' },
   whatsapp = { class = 'com.github.dagmoller.whatsapp-electron', cmd = 'whatsapp-electron' },
   ente = { class = 'io.ente.auth', cmd = 'enteauth' },
+  tuta = { class = 'tutanota-desktop', cmd = 'tutanota-desktop' },
+  tailscale = { class = 'dev.deedles.Trayscale', cmd = 'trayscale' },
+  claude = { class = 'com.anthropic.Claude', cmd = 'claude-desktop' },
+  music = { class = 'tauonmb', cmd = 'tauon' },
 }
 
 for name, sp in pairs(SCRATCHPADS) do
@@ -148,6 +156,7 @@ for name, sp in pairs(SCRATCHPADS) do
     float = true,
     size = { 'monitor_w * 0.7', 'monitor_h * 0.7' },
     center = true,
+    suppress_event = 'maximize', -- Ente asks to be maximized at launch
   })
 end
 
@@ -161,14 +170,6 @@ hl.on('workspace.created', function(ws)
     hl.exec_cmd(sp.cmd)
   end
 end)
-
-local function toggle_special(name)
-  local cur = hl.get_active_special_workspace()
-  if cur and cur.name ~= 'special:' .. name then
-    hl.dispatch(hl.dsp.workspace.toggle_special((cur.name:gsub('^special:', ''))))
-  end
-  hl.dispatch(hl.dsp.workspace.toggle_special(name))
-end
 
 -- New windows map on the focused workspace, so anything spawned from a scratchpad app
 -- (Nautilus opening a PDF, Slack opening a link) lands on its special workspace. Move
@@ -194,6 +195,9 @@ end)
 -- render_unfocused: hidden windows get no frame callbacks, so VLC's Wayland vout
 -- stalls off-workspace and the video freezes ~1s on return while it catches up.
 hl.window_rule({ match = { class = 'vlc' }, workspace = 'r+0', render_unfocused = true })
+
+-- Chrome/Helium "... is sharing your screen" popup: its Hide button does nothing, so keep it off screen.
+hl.window_rule({ match = { title = '.* is sharing (your screen|a window).*' }, workspace = 'special:hidden silent' })
 
 ------------------------------------------------------------------------------
 -- Window stash (mango tag 6, here special:minimized).
@@ -312,26 +316,37 @@ hl.bind(
 -- Workspaces
 hl.bind('SUPER + Z', hl.dsp.focus({ workspace = 'previous' }), { description = 'Previous workspace' })
 
--- Scratchpads + stash
-hl.bind('SUPER + grave', function()
-  toggle_special('term')
-end, { description = 'Scratchpad: terminal' })
-hl.bind('SUPER + T', function()
-  toggle_special('filemanager')
-end, { description = 'Scratchpad: files' })
-hl.bind('SUPER + SHIFT + O', function()
-  toggle_special('pw')
-end, { description = 'Scratchpad: Bitwarden' })
-hl.bind('SUPER + SHIFT + W', function()
-  toggle_special('whatsapp')
-end, { description = 'Scratchpad: WhatsApp' })
-hl.bind('SUPER + SHIFT + E', function()
-  toggle_special('ente')
-end, { description = 'Scratchpad: Ente Auth' })
+-- Scratchpads + stash. A scratchpad key is bound only if its app is installed.
+local INSTALLED = require('installed')
+if INSTALLED['kitty'] then
+  hl.bind('SUPER + grave', hl.dsp.workspace.toggle_special('term'), { description = 'Scratchpad: terminal' })
+end
+if INSTALLED['nautilus'] then
+  hl.bind('SUPER + T', hl.dsp.workspace.toggle_special('filemanager'), { description = 'Scratchpad: files' })
+end
+if INSTALLED['bitwarden-desktop'] then
+  hl.bind('SUPER + SHIFT + O', hl.dsp.workspace.toggle_special('pw'), { description = 'Scratchpad: Bitwarden' })
+end
+if INSTALLED['whatsapp'] then
+  hl.bind('SUPER + SHIFT + W', hl.dsp.workspace.toggle_special('whatsapp'), { description = 'Scratchpad: WhatsApp' })
+end
+if INSTALLED['ente-auth'] then
+  hl.bind('SUPER + SHIFT + E', hl.dsp.workspace.toggle_special('ente'), { description = 'Scratchpad: Ente Auth' })
+end
+if INSTALLED['tutanota-desktop'] then
+  hl.bind('SUPER + SHIFT + M', hl.dsp.workspace.toggle_special('tuta'), { description = 'Scratchpad: Tuta' })
+end
+if INSTALLED['trayscale'] then
+  hl.bind('SUPER + SHIFT + T', hl.dsp.workspace.toggle_special('tailscale'), { description = 'Scratchpad: Tailscale' })
+end
+if INSTALLED['claude-desktop'] then
+  hl.bind('SUPER + SHIFT + A', hl.dsp.workspace.toggle_special('claude'), { description = 'Scratchpad: Claude' })
+end
+if INSTALLED['tauon'] then
+  hl.bind('SUPER + SHIFT + S', hl.dsp.workspace.toggle_special('music'), { description = 'Scratchpad: Tauon' })
+end
 hl.bind('SUPER + N', stash_toggle, { description = 'Stash / unstash window' })
-hl.bind('SUPER + SHIFT + N', function()
-  toggle_special(STASH)
-end, { description = 'Show stash' })
+hl.bind('SUPER + SHIFT + N', hl.dsp.workspace.toggle_special(STASH), { description = 'Show stash' })
 hl.bind('SUPER + SHIFT + U', restore_to_origin, { description = 'Restore window to origin' })
 
 -- Screenshots
