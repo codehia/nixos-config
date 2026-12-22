@@ -14,7 +14,7 @@ hl.config({
     layout = 'master',
     gaps_in = 5,
     gaps_out = 5,
-    border_size = 4,
+    border_size = 5,
     -- colours from Hyprland's example config (example/hyprland.lua)
     col = {
       active_border = { colors = { 'rgba(33ccffee)', 'rgba(00ff99ee)' }, angle = 45 },
