@@ -14,9 +14,9 @@ local function scroll_centered(key, center)
   return function()
     local count = vim.v.count > 0 and vim.v.count or ''
     local keys = vim.api.nvim_replace_termcodes(key, true, true, true)
-    local ok, err = pcall(vim.cmd, 'normal! ' .. count .. keys)
+    local ok, err = pcall(vim.cmd.normal, { count .. keys, bang = true })
     if not ok then
-      vim.notify(err:gsub('^Vim%(%w+%):', ''), vim.log.levels.ERROR)
+      vim.notify(err:gsub('^Vim:', ''), vim.log.levels.ERROR)
       return
     end
     if _G.MiniAnimate then

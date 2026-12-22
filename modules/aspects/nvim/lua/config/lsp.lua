@@ -168,11 +168,7 @@ M.setup = function()
     'nixd',
     'basedpyright',
     'ts_ls',
-    -- KNOWN BROKEN: nixpkgs astro-language-server 2.16.7 crashes on startup with
-    -- "Cannot find module 'typescript'" (packaging bug, independent of the project's
-    -- node_modules). Left as-is until fixed upstream:
-    -- https://github.com/NixOS/nixpkgs/issues/528614
-    'astro',
+    'astro', -- Needs typescript in the project's node_modules; fails to start without it.
     'gopls',
     'rust_analyzer',
     'texlab',
