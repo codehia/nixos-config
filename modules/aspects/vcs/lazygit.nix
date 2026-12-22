@@ -15,7 +15,6 @@
         ];
         gui = {
           nerdFontsVersion = "3";
-          theme.selectedLineBgColor = [ "reverse" ];
           showRootItemInFileTree = false;
         };
       };
