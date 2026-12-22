@@ -4,15 +4,16 @@
 { den, ... }:
 {
   den.aspects.soumya = {
-    includes = [
-      den.aspects.base-user
-      den.aspects.work
-      den.aspects.claude-code
+    includes = with den.aspects; [
+      base-user
+      work
+      claude-code
+      music
     ];
 
     homeManager.programs.git.settings.user = {
       name = "Soumyaranjan Acharya";
-      email = "";
+      email = "dev@sacharya.dev";
     };
   };
 }
