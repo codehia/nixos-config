@@ -1,6 +1,6 @@
 {
   den.aspects.vcs = {
-    homeManager = {
+    homeManager = { pkgs, ... }: {
       programs = {
         delta = {
           enable = true;
@@ -14,6 +14,7 @@
 
         git = {
           enable = true;
+          includes = [ { path = "${pkgs.delta.src}/themes.gitconfig"; } ];
           settings = {
             init.defaultBranch = "main";
             merge = {
