@@ -1148,6 +1148,22 @@
         "url": "https://devimages-cdn.apple.com/design/resources/download/NY.dmg"
       }
     },
+    "palette": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1762352815,
+        "narHash": "sha256-r5CG6HQHpq1bR6XR+TgY3MBDjXftQojf1rMTx0cHz5g=",
+        "owner": "rose-pine",
+        "repo": "palette",
+        "rev": "92af52b465ab6e47437aca223c9b8d3009a2023b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rose-pine",
+        "repo": "palette",
+        "type": "github"
+      }
+    },
     "pre-commit-hooks": {
       "inputs": {
         "flake-compat": "flake-compat_4",
@@ -1211,15 +1227,16 @@
         "ghostty": "ghostty",
         "kitty": "kitty",
         "lazygit": "lazygit",
+        "palette": "palette",
         "tmux": "tmux",
         "yazi": "yazi"
       },
       "locked": {
-        "lastModified": 1797913809,
-        "narHash": "sha256-RDyviTYrVCCUtQPUKyCS6mTqho7jzbgeNkKyyiBpeL0=",
+        "lastModified": 1797937098,
+        "narHash": "sha256-iHL7DftgIpacjQfqGxi5e3GEhx3ubWqfF/50RNgyVJo=",
         "owner": "codehia",
         "repo": "rose-pine-nix",
-        "rev": "561aae228c6b9df0ec5398e979cbdd0846399e36",
+        "rev": "62bf506e00ecf2c36b9acd06f9da12146d87ccb6",
         "type": "github"
       },
       "original": {
