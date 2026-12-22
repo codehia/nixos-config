@@ -91,6 +91,18 @@
             '';
             # Hyprland 0.57 reads only hyprland.lua (Lua config); hand-written, see hyprland.lua.
             "hypr/hyprland.lua".source = ./hyprland.lua;
+            # Packages this user has installed; hyprland.lua skips scratchpads whose app is missing.
+            "hypr/installed.lua".text =
+              "return " + lua (lib.genAttrs (map lib.getName config.home.packages) (_: true));
+            # Screen sharing: pre-tick "Allow a restore token" in the picker, so one pick can cover a
+            # whole share; show the mouse pointer when the app doesn't choose (browsers); cap at 60 fps.
+            "hypr/xdph.conf".text = ''
+              screencopy {
+                allow_token_by_default = true
+                cursor_mode = 2
+                max_fps = 60
+              }
+            '';
             # Loaded by hyprland.lua; the DMS cheatsheet follows the require too.
             "hypr/shared-keybinds.lua".text = lib.concatMapStrings (bind: bindLine bind + "\n") keybinds;
           };
