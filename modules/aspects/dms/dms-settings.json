@@ -325,8 +325,6 @@
       "row": 5
     }
   ],
-  "currentThemeCategory": "registry",
-  "currentThemeName": "custom",
   "cursorSettings": {
     "dwl": {
       "cursorHideTimeout": 0
@@ -595,7 +593,6 @@
   ],
   "powerMenuDefaultAction": "logout",
   "powerMenuGridLayout": false,
-  "registryThemeVariants": {},
   "runDmsMatugenTemplates": true,
   "runUserMatugenTemplates": false,
   "screenPreferences": {},

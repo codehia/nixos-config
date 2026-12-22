@@ -173,7 +173,7 @@ let
         # Bypass qt5ct: its kvantum style deadlocks quickshell (qtsvg mismatch).
         Service.Environment = [
           "QT_QPA_PLATFORMTHEME=gtk3"
-          "DMS_DISABLE_MATUGEN=1" # colors come from rose-pine.nix; the light/dark toggle still works
+          "DMS_DISABLE_MATUGEN=1" # colors come from rose-pine-nix; the light/dark toggle still works
           "DMS_SHELL_DIR=${dmsShellDir pkgs.unstable dmsCfg.package}" # unstable: same fprintd/pam as dux-shell
         ];
         # UWSM never creates hyprland-session.target.
