@@ -12,7 +12,6 @@ end
 require('config.options')
 require('config.keymaps')
 require('config.autocmds')
-require('config.highlights')
 require('config.lsp').setup()
 
 -- lzextras.mod_dir_to_spec auto-discovers all files under lua/plugins/ and generates
