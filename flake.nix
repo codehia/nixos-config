@@ -16,6 +16,13 @@
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+    claude-desktop = {
+      url = "github:aaddrick/claude-desktop-debian";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs-unstable";
+      };
+    };
     dank-greeter = {
       url = "github:duxlabs-dev/dux-greeter";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -30,10 +37,6 @@
     dms = {
       url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
-    };
-    dms-registry = {
-      url = "github:duxlabs-dev/dux-plugin-registry";
-      flake = false;
     };
     flake-file = {
       url = "github:denful/flake-file";
@@ -81,6 +84,10 @@
     nvim-rulebook = {
       url = "github:chrisgrieser/nvim-rulebook";
       flake = false;
+    };
+    rose-pine = {
+      url = "github:codehia/rose-pine-nix";
+      inputs.claude-code.follows = "claude-code";
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
