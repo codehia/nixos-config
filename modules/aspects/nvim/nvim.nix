@@ -47,16 +47,7 @@ let
           inherit runtimePkgs;
           specs = import ./_plugins.nix {
             inherit pkgs lzextrasLatest;
-            # postPatch: upstream typo makes multi-rule merge unreachable for
-            # sameLine sources (pyright/ruff) — appends a 2nd ignore comment
-            # instead of merging. --replace-fail breaks the build when upstream
-            # fixes it, signalling the patch can be dropped.
-            rulebookPlugin = (config.nvim-lib.mkPlugin "nvim-rulebook" inputs.nvim-rulebook).overrideAttrs (_: {
-              postPatch = ''
-                substituteInPlace lua/rulebook/diagnostic-actions.lua \
-                  --replace-fail 'location == "location"' 'location == "sameLine"'
-              '';
-            });
+            rulebookPlugin = config.nvim-lib.mkPlugin "nvim-rulebook" inputs.nvim-rulebook;
           };
           info = {
             nixdExtras.nixpkgs = "import ${pkgs.path} {}";
