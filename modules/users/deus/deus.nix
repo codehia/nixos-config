@@ -6,15 +6,15 @@
 { den, ... }:
 {
   den.aspects.deus = {
-    includes = [
-      den.aspects.base-user
-      den.aspects.personal-apps
-      den.aspects.media
-      den.aspects.zoom
-      den.aspects.qbittorrent
-      den.aspects.gaming
+    includes = with den.aspects; [
+      base-user
+      personal-apps
+      media
+      zoom
+      qbittorrent
+      gaming
+      claude-code
     ];
-
     homeManager.programs.git.settings.user = {
       name = "codehia";
       email = "dev@sacharya.dev";
