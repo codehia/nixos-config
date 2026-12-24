@@ -12,6 +12,10 @@
       url = "github:catppuccin/nix/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
     claude-code = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -71,6 +75,10 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    mattpocock-skills = {
+      url = "github:mattpocock/skills";
+      flake = false;
+    };
     nix-index-database = {
       url = "github:nix-community/nix-index-database";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -83,6 +91,10 @@
     };
     nvim-rulebook = {
       url = "github:chrisgrieser/nvim-rulebook";
+      flake = false;
+    };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
       flake = false;
     };
     rose-pine = {

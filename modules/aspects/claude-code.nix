@@ -1,6 +1,18 @@
-{ den, ... }:
+{ den, inputs, ... }:
 {
   flake-file.inputs = {
+    caveman = {
+      url = "github:JuliusBrussee/caveman";
+      flake = false;
+    };
+    ponytail = {
+      url = "github:DietrichGebert/ponytail";
+      flake = false;
+    };
+    mattpocock-skills = {
+      url = "github:mattpocock/skills";
+      flake = false;
+    };
     claude-code = {
       url = "github:sadjow/claude-code-nix";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -21,6 +33,7 @@
 
     homeManager = { inputs', pkgs, ... }: {
       programs.claude-code = {
+        plugins = { inherit (inputs) caveman ponytail mattpocock-skills; };
         enable = true;
         package = inputs'.claude-code.packages.default;
       };
