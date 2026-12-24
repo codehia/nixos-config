@@ -149,16 +149,28 @@ local SCRATCHPADS = {
   music = { class = 'tauonmb', cmd = 'tauon' },
 }
 
-for name, sp in pairs(SCRATCHPADS) do
-  hl.window_rule({
-    match = { class = sp.class },
-    workspace = 'special:' .. name .. ' silent',
-    float = true,
-    size = { 'monitor_w * 0.7', 'monitor_h * 0.7' },
-    center = true,
-    suppress_event = 'maximize', -- Ente asks to be maximized at launch
-  })
+local function scratchpad_rules(silent)
+  for name, sp in pairs(SCRATCHPADS) do
+    hl.window_rule({
+      name = 'scratchpad-' .. name,
+      match = { class = sp.class },
+      workspace = 'special:' .. name .. silent,
+      float = true,
+      size = { 'monitor_w * 0.7', 'monitor_h * 0.7' },
+      center = true,
+      suppress_event = 'maximize', -- Ente asks to be maximized at launch
+    })
+  end
 end
+scratchpad_rules('')
+
+-- Login apps stay hidden: silent for the first 30 s of a session.
+hl.on('hyprland.start', function()
+  scratchpad_rules(' silent')
+  hl.timer(function()
+    scratchpad_rules('')
+  end, { timeout = 30000, type = 'oneshot' })
+end)
 
 -- Replaces the removed on_created_empty rule (wiki code snippet).
 hl.on('workspace.created', function(ws)
@@ -169,6 +181,11 @@ hl.on('workspace.created', function(ws)
   if sp then
     hl.exec_cmd(sp.cmd)
   end
+end)
+
+-- Hyprland 0.57.1+ only marks these urgent; focus them as before.
+hl.on('window.urgent', function(w)
+  hl.dispatch(hl.dsp.focus({ window = w }))
 end)
 
 -- New windows map on the focused workspace, so anything spawned from a scratchpad app
