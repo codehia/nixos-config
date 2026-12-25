@@ -13,7 +13,6 @@
       zoom
       qbittorrent
       gaming
-      claude-code
     ];
     homeManager.programs.git.settings.user = {
       name = "codehia";
