@@ -1,14 +1,6 @@
--- =============================================================================
--- CODING PLUGINS (LSP, Completion, Formatting, Linting, AI, Debug)
--- =============================================================================
-
 local lzextras = require('lzextras')
 
 return {
-  -- ---------------------------------------------------------------------------
-  -- Lazydev — improved Lua LSP for neovim config editing
-  -- pname: lazydev.nvim
-  -- ---------------------------------------------------------------------------
   {
     'lazydev.nvim',
     ft = 'lua',
@@ -17,10 +9,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- blink-cmp — completion engine
-  -- pname: blink.cmp
-  -- ---------------------------------------------------------------------------
   {
     'blink.cmp',
     event = 'InsertEnter',
@@ -40,9 +28,6 @@ return {
           ['<C-y>'] = { 'select_and_accept' },
           ['<C-p>'] = { 'select_prev', 'fallback' },
           ['<C-n>'] = { 'select_next', 'fallback' },
-          -- locally_jumpable (not the preset's snippet_forward): with keep_roots/
-          -- link_roots (luasnip below) old snippets stay linked, and Tab should only
-          -- jump within the snippet the cursor is in
           ['<Tab>'] = {
             function()
               local luasnip = require('luasnip')
@@ -64,16 +49,12 @@ return {
             'fallback',
           },
         },
-        -- preset wires expand/active/jump AND sources the luasnip registry;
-        -- the default snippets source only reads VSCode-JSON from rtp and
-        -- never sees ls.add_snippets() entries (config/snippets.lua)
         snippets = { preset = 'luasnip' },
         sources = {
           default = { 'lsp', 'snippets', 'buffer' },
           providers = {
             buffer = {
               opts = {
-                -- Load completions from all normal buffers (filters out neo-tree, etc.)
                 get_bufnrs = function()
                   return vim.tbl_filter(function(bufnr)
                     return vim.bo[bufnr].buftype == ''
@@ -83,7 +64,6 @@ return {
             },
           },
         },
-        -- window borders: nil = use vim.o.winborder (blink config/shared.lua)
         completion = {
           menu = {
             draw = {
@@ -107,20 +87,13 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- LuaSnip — snippet engine (provides snippet source for blink-cmp)
-  -- pname: luasnip
-  -- Load immediately (lazy = false) to ensure availability before blink.cmp
-  -- ---------------------------------------------------------------------------
   {
     'luasnip',
     lazy = false,
     after = function()
       local ls = require('luasnip')
-      -- Load friendly-snippets using the recommended lazy_load() method
       require('luasnip.loaders.from_vscode').lazy_load()
 
-      -- modern equivalents of the legacy `history = true` / `updateevents` keys
       ls.setup({
         keep_roots = true,
         link_roots = true,
@@ -129,22 +102,13 @@ return {
         update_events = 'TextChanged,TextChangedI',
       })
 
-      -- Custom snippets (singleton, den aspect skeletons, lze specs, ...)
       require('config.snippets')
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Rulebook — insert ignore comments / look up rule docs for diagnostics
-  -- pname: nvim-rulebook
-  -- ---------------------------------------------------------------------------
   {
     'nvim-rulebook',
     after = function()
-      -- no-space bracket style to match hand-written comments and pyright docs;
-      -- merge detection only recognizes comments matching the configured template.
-      -- Both keys needed: basedpyright aliases Pyright by table ref in defaults,
-      -- partial override on Pyright alone would not propagate.
       require('rulebook').setup({
         ignoreComments = {
           Pyright = { comment = '# pyright: ignore[%s]' },
@@ -170,29 +134,18 @@ return {
     },
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Conform — format on save
-  -- pname: conform.nvim
-  -- ---------------------------------------------------------------------------
   {
     'conform.nvim',
-    -- keys/cmd make <leader>cf and :Format exist before the first save
-    -- (conform's "Lazy loading with lazy.nvim" recipe)
     event = 'BufWritePre',
     cmd = { 'ConformInfo', 'Format' },
     keys = {
       lzextras.key2spec('n', '<leader>cf', function()
         require('conform').format({ async = true })
       end, { desc = '[C]ode [F]ormat' }),
-      -- visual goes through :Format: conform's own visual-range detection ends one
-      -- char short of the line, so range formatters (stylua) skip the last line
       lzextras.key2spec('x', '<leader>cf', ':Format<CR>', { desc = '[C]ode [F]ormat selection', silent = true }),
     },
     after = function()
-      -- Nix-provided { ft = { formatter, ... } } (_lang-defs.nix)
       local formatters_by_ft = vim.deepcopy(nix_info('formatters') or {})
-      -- biome only runs in projects with a biome.json (require_cwd below);
-      -- otherwise fall through to prettier. Never run both.
       for _, ft in ipairs({ 'javascript', 'typescript', 'javascriptreact', 'typescriptreact', 'astro' }) do
         if formatters_by_ft[ft] then
           formatters_by_ft[ft].stop_after_first = true
@@ -212,7 +165,6 @@ return {
         },
       })
 
-      -- conform recipe "Format command" (supports a range)
       vim.api.nvim_create_user_command('Format', function(args)
         local range = nil
         if args.count ~= -1 then
@@ -224,17 +176,12 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- nvim-lint — async linting (dynamic from Nix)
-  -- pname: nvim-lint
-  -- ---------------------------------------------------------------------------
   {
     'nvim-lint',
     event = 'BufReadPost',
     after = function()
       local lint = require('lint')
 
-      -- Build linters_by_ft from Nix-provided metadata
       local linters_by_ft = {}
       local linters_info = nix_info('linters')
       if type(linters_info) == 'table' then
@@ -244,25 +191,6 @@ return {
       end
       lint.linters_by_ft = linters_by_ft
 
-      -- Gate table for linters that are noisy/opinionated without a project
-      -- config. This is a LOOKUP, not a run list: resolve() only ever walks
-      -- linters_by_ft[current filetype] and consults this table per name —
-      -- lua entries are never touched for js buffers, etc.
-      --
-      -- Semantics per linter in the ft list (order matters):
-      --   * not in this table  -> always runs (shellcheck, statix, ...)
-      --   * in this table      -> runs only when one of its config files is
-      --     found upward from the buffer; the FIRST gated linter that matches
-      --     wins and later gated ones are skipped (biome over eslint,
-      --     selene over luacheck)
-      --   * actionlint         -> special-cased: path-gated on .github/workflows
-      --
-      -- eslint is gated (not an ungated fallback) so it can't run alongside
-      -- biome in biome repos; consequence: a repo with NO js lint config gets
-      -- no js linting at all (ts_ls still provides type diagnostics).
-      -- Alternative considered: drop the eslint file list and give ungated
-      -- linters fallback semantics ("skip if an earlier gated linter matched"
-      -- via `if not picked`) — revisit if the list becomes a burden.
       local config_gates = {
         biomejs = { 'biome.json', 'biome.jsonc' },
         eslint_d = {
@@ -294,7 +222,6 @@ return {
         local to_run, picked = {}, false
         for _, name in ipairs(names) do
           if name == 'actionlint' then
-            -- path-gated: GitHub workflow files only
             if bufname:find('%.github/workflows/') then
               table.insert(to_run, name)
             end
@@ -322,10 +249,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- nvim-dap — debug adapter protocol
-  -- pname: nvim-dap
-  -- ---------------------------------------------------------------------------
   {
     'nvim-dap',
     keys = {
@@ -379,10 +302,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- nvim-dap-go — Go DAP adapter
-  -- pname: nvim-dap-go
-  -- ---------------------------------------------------------------------------
   {
     'nvim-dap-go',
     on_plugin = { 'nvim-dap' },
@@ -391,7 +310,6 @@ return {
     end,
   },
 
-  -- Dependencies loaded by lze before their parent plugins
   { 'nvim-nio', dep_of = { 'nvim-dap-ui' } },
   { 'nvim-dap-ui', dep_of = { 'nvim-dap' } },
   { 'nvim-dap-virtual-text', dep_of = { 'nvim-dap' } },

@@ -1,4 +1,3 @@
-# Core desktop services — enabled on all graphical hosts.
 {
   den.aspects.core-services = {
     nixos.services = {

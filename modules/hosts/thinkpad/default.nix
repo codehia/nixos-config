@@ -1,5 +1,3 @@
-# Thinkpad host — aspect definition + host declaration.
-# Hardware and disko configs live in ./_nixos, imported by den's import-tree battery (schema.nix).
 { den, ... }:
 {
   den = {
@@ -20,18 +18,15 @@
       thinkpad = {
         excludes = [ den.aspects.greetd.autologin ];
 
-        nixos =
-          { ... }:
-          {
-            networking.networkmanager.wifi.powersave = false;
+        nixos = {
+          networking.networkmanager.wifi.powersave = false;
 
-            # Built-in keyboard: Caps Lock (scancode 3a) sends Esc. Kernel-level, so it
-            # applies in every compositor, the greeter and the TTY; external keyboards unchanged.
-            services.udev.extraHwdb = ''
-              evdev:atkbd:dmi:*
-               KEYBOARD_KEY_3a=esc
-            '';
-          };
+          # Turn Caps Lock into Esc on the built-in keyboard.
+          services.udev.extraHwdb = ''
+            evdev:atkbd:dmi:*
+             KEYBOARD_KEY_3a=esc
+          '';
+        };
 
         includes = [
           den.aspects.desktop-host

@@ -1,7 +1,3 @@
-# Small pickers built on `dms dmenu` (the DMS launcher fed a list from stdin; the pick
-# comes back on stdout). Scripts live in ./menus/<id>.sh; each becomes `menu-<id>` on
-# PATH plus a launcher entry (Super+Space → its name). Any aspect can add one by
-# emitting `menus`.
 { lib, ... }:
 {
   den.quirks.menus = {
@@ -12,7 +8,6 @@
         name = lib.mkOption { type = lib.types.str; };
         comment = lib.mkOption { type = lib.types.str; };
         icon = lib.mkOption { type = lib.types.str; };
-        # nixpkgs attribute names
         deps = lib.mkOption { type = lib.types.listOf lib.types.str; };
       };
     };
@@ -128,7 +123,6 @@
     homeManager =
       { menus, pkgs, ... }:
       let
-        # writeShellApplication: strict mode + shellcheck at build time.
         script =
           m:
           pkgs.writeShellApplication {

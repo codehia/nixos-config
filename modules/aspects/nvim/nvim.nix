@@ -7,7 +7,6 @@
 let
   wlib = inputs.wrappers.lib;
 
-  # The wrapped nvim; used by home-manager below and exported as packages.<system>.nvim.
   mkNvim =
     pkgs:
     let
@@ -18,15 +17,12 @@ let
       langDefs = import ./_lang-defs.nix { inherit pkgs; };
       enabledLangs = lib.attrNames langDefs;
 
-      # Collect packages from all enabled languages
       runtimePkgs = lib.concatMap (l: langDefs.${l}.packages) enabledLangs;
 
-      # Merge formatter maps across enabled languages
       formatters = lib.foldl' (
         acc: l: lib.recursiveUpdate acc (langDefs.${l}.formatters or { })
       ) { } enabledLangs;
 
-      # Merge linter maps across enabled languages
       linters = lib.foldl' (
         acc: l: lib.recursiveUpdate acc (langDefs.${l}.linters or { })
       ) { } enabledLangs;
@@ -60,21 +56,24 @@ let
             block_normal_config = true;
           };
           hosts = {
-            python3.nvim-host.enable = false; # no Python remote plugins installed
-            node.nvim-host.enable = false; # no Node remote plugins installed
+            python3.nvim-host.enable = false;
+            node.nvim-host.enable = false;
           };
         }
       )
     ];
 
-  nvimHome =
-    { pkgs, ... }:
-    {
-      home = {
-        sessionVariables.EDITOR = "nvim"; # yazi, sudoedit, gh, lazygit read it (NixOS default: nano)
-        packages = [ (mkNvim pkgs) ];
-      };
+  nvimHome = { pkgs, ... }: {
+    home = {
+      sessionVariables.EDITOR = "nvim";
+      packages = [ (mkNvim pkgs) ];
     };
+    # Hide nvim from the app launcher.
+    xdg.desktopEntries.nvim = {
+      name = "Neovim";
+      noDisplay = true;
+    };
+  };
 in
 {
   flake-file.inputs = {
@@ -94,12 +93,9 @@ in
 
   den.aspects.nvim = {
     homeManager = nvimHome;
-    # `nix run .#nvim`: try config changes without a system switch.
-    export.packages =
-      { pkgs, ... }:
-      {
-        nvim = mkNvim pkgs;
-      };
+    export.packages = { pkgs, ... }: {
+      nvim = mkNvim pkgs;
+    };
   };
   den.schema.flake-system.includes = [ den.aspects.nvim.export ];
 }

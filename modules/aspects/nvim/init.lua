@@ -8,12 +8,10 @@ _G.nix_info = function(...)
   return _nix(nil, 'info', ...)
 end
 
--- Load config modules
 require('config.options')
 require('config.keymaps')
 require('config.autocmds')
 require('config.lsp').setup()
 
--- lzextras.mod_dir_to_spec auto-discovers all files under lua/plugins/ and generates
--- an import spec for each. New plugin files are picked up without editing init.lua.
+-- Autodiscovers files under lua/plugins and generates an import spec for each.
 require('lze').load(require('lzextras').mod_dir_to_spec('plugins'))

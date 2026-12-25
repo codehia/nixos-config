@@ -1,8 +1,3 @@
--- =============================================================================
--- AUTOCOMMANDS
--- =============================================================================
-
--- Remove formatoptions 'o' to prevent auto comment on 'o'
 vim.api.nvim_create_autocmd('FileType', {
   pattern = '*',
   callback = function()
@@ -11,7 +6,6 @@ vim.api.nvim_create_autocmd('FileType', {
   desc = 'Disable auto-comment on o',
 })
 
--- Highlight on yank
 vim.api.nvim_create_autocmd('TextYankPost', {
   desc = 'Highlight when yanking (copying) text',
   group = vim.api.nvim_create_augroup('highlight-yank', { clear = true }),
@@ -20,7 +14,6 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   end,
 })
 
--- Close certain filetypes with <q> (man's ftplugin already maps q itself)
 vim.api.nvim_create_autocmd('FileType', {
   pattern = { 'qf', 'help', 'PlenaryTestPopup' },
   callback = function(event)
@@ -29,12 +22,10 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- Check if we need to reload the file when it changed
 vim.api.nvim_create_autocmd({ 'FocusGained', 'TermClose', 'TermLeave' }, {
   command = 'checktime',
 })
 
--- Resize splits if window got resized
 vim.api.nvim_create_autocmd({ 'VimResized' }, {
   callback = function()
     local current_tab = vim.fn.tabpagenr()
@@ -43,7 +34,6 @@ vim.api.nvim_create_autocmd({ 'VimResized' }, {
   end,
 })
 
--- Go to last loc when opening a buffer
 vim.api.nvim_create_autocmd('BufReadPost', {
   callback = function(event)
     local exclude = { 'gitcommit' }

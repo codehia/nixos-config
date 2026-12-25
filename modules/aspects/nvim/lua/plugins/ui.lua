@@ -1,11 +1,4 @@
--- =============================================================================
--- UI PLUGINS
--- =============================================================================
-
 return {
-  -- ---------------------------------------------------------------------------
-  -- Colorscheme — rose-pine
-  -- ---------------------------------------------------------------------------
   {
     'rose-pine',
     lazy = false,
@@ -14,7 +7,6 @@ return {
       require('rose-pine').setup({
         variant = 'main',
         highlight_groups = {
-          -- our own mini.statusline sections (plugins/mini.lua); the theme has no colors for them
           MiniStatuslineMacro = { fg = 'gold', bg = 'overlay', bold = true },
           MiniStatuslineSearch = { fg = 'base', bg = 'gold' },
         },
@@ -22,23 +14,18 @@ return {
       vim.cmd.colorscheme('rose-pine')
     end,
   },
-  -- ---------------------------------------------------------------------------
-  -- Snacks — notifier, lazygit, bigfile (NOT picker/explorer)
-  -- ---------------------------------------------------------------------------
   {
     'snacks.nvim',
     lazy = false,
     before = function()
       require('snacks').setup({
-        -- an empty table enables a module; lazygit/gitbrowse/zen need no setup
         bigfile = {},
         notifier = {},
         quickfile = {},
-        input = {}, -- vim.ui.input (replaces archived dressing.nvim)
-        image = {}, -- inline images + mermaid (mmdc) in markdown
+        input = {},
+        image = {},
       })
 
-      -- Zen: snacks.zen (dims inactive code via snacks.dim by default)
       vim.keymap.set('n', '<leader>zz', function()
         Snacks.zen()
       end, { desc = '[Z]en mode' })
@@ -59,9 +46,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Which-Key — keymap hints
-  -- ---------------------------------------------------------------------------
   {
     'which-key.nvim',
     event = 'DeferredUIEnter',
@@ -85,23 +69,17 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Noice — cmdline, messages, popupmenu UI
-  -- TODO: replace with built-in ui2 (require('vim._core.ui2').enable()) once it
-  -- is no longer experimental (nvim 0.12: experimental)
-  -- ---------------------------------------------------------------------------
   {
     'noice.nvim',
     lazy = false,
     after = function()
       require('noice').setup({
-        notify = { enabled = false }, -- snacks.notifier handles vim.notify
+        notify = { enabled = false },
         lsp = {
-          hover = { enabled = false }, -- built-in K hover (border from vim.o.winborder)
-          signature = { enabled = false }, -- blink-cmp handles signature
+          hover = { enabled = false },
+          signature = { enabled = false },
         },
         routes = {
-          -- basedpyright re-analyzes on every keystroke; its progress spam is noise
           {
             filter = {
               event = 'lsp',
@@ -123,9 +101,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Indent-blankline — indent guides
-  -- ---------------------------------------------------------------------------
   {
     'indent-blankline.nvim',
     event = 'BufReadPost',
@@ -137,15 +112,10 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Nvim-navic — breadcrumbs in winbar
-  -- ---------------------------------------------------------------------------
   {
     'nvim-navic',
     event = 'DeferredUIEnter',
     after = function()
-      -- everything else (icons, separator, depth limits, safe_output) is the default;
-      -- auto_attach replaces a manual navic.attach() in on_attach
       require('nvim-navic').setup({
         lsp = { auto_attach = true },
         highlight = true,
@@ -155,16 +125,13 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Markview — Markdown/LaTeX/Typst previewer (must not be lazy-loaded)
-  -- ---------------------------------------------------------------------------
   {
     'markview.nvim',
     lazy = false,
     after = function()
       require('markview').setup({
         preview = {
-          enable = false, -- raw text by default; <leader>mt to render
+          enable = false,
           icon_provider = 'mini',
         },
       })
@@ -181,6 +148,5 @@ return {
       vim.keymap.set('n', '<leader>uc', '<cmd>HighlightColors Toggle<cr>', { desc = '[U]I [C]olor highlight toggle' })
     end,
   },
-  -- Dependencies loaded by lze before their parent plugins
   { 'nui.nvim', dep_of = { 'noice.nvim' } },
 }

@@ -1,4 +1,3 @@
-# Bluetooth — hardware config + WirePlumber auto-connect policy for audio profiles.
 let
   audioProfiles = [
     "hfp_hf"

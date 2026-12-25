@@ -42,8 +42,6 @@
         ...
       }:
       let
-        # settings.browser.default picks the mimeApps, $BROWSER and the
-        # `default-browser` launcher the WM binds call.
         browser = lib.findFirst (
           entry: entry.name == host.settings.browser.default
         ) (throw "settings.browser.default: no such browser") browsers;

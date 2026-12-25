@@ -1,21 +1,11 @@
--- =============================================================================
--- LSP CONFIGURATION
--- =============================================================================
-
 local M = {}
 
--- Buffer-local LSP setup — keymaps, inlay hints, document highlights.
--- Runs from an LspAttach autocmd rather than vim.lsp.config('*', { on_attach }):
--- nvim-lspconfig's per-server configs (ts_ls, basedpyright, texlab, clangd,
--- rust_analyzer) define their own on_attach, which would replace a '*' one
--- (:h lsp-config-merge). navic attaches itself via lsp.auto_attach (plugins/ui.lua).
 local function on_attach(client, bufnr)
   local map = function(keys, func, desc, mode)
     mode = mode or 'n'
     vim.keymap.set(mode, keys, func, { buffer = bufnr, desc = 'LSP: ' .. desc })
   end
 
-  -- Use Telescope for LSP navigation if available, otherwise use built-in
   local has_telescope, telescope = pcall(require, 'telescope.builtin')
 
   if has_telescope then
@@ -44,14 +34,12 @@ local function on_attach(client, bufnr)
     print(vim.inspect(vim.lsp.buf.list_workspace_folders()))
   end, '[W]orkspace [L]ist Folders')
 
-  -- Toggle inlay hints
   if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
     map('<leader>th', function()
       vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }))
     end, '[T]oggle Inlay [H]ints')
   end
 
-  -- Document highlight on cursor hold
   if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
     local highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight-' .. bufnr, { clear = true })
     vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
@@ -75,8 +63,6 @@ local function on_attach(client, bufnr)
   end
 end
 
--- Native Neovim 0.12 LSP setup. Server defaults (cmd, filetypes, root markers,
--- ...) come from nvim-lspconfig's lsp/*.lua; only overrides are listed here.
 M.setup = function()
   vim.api.nvim_create_autocmd('LspAttach', {
     group = vim.api.nvim_create_augroup('lsp-attach', { clear = true }),
@@ -85,17 +71,13 @@ M.setup = function()
     end,
   })
 
-  -- Built-in LSP features (no-op for servers that don't support them)
   vim.lsp.linked_editing_range.enable()
   vim.lsp.on_type_formatting.enable()
   vim.lsp.codelens.enable()
-  -- nvim-highlight-colors covers LSP and non-LSP colors; avoid double swatches.
-  -- TODO: drop the plugin once built-in document_color handles non-LSP colors.
   vim.lsp.document_color.enable(false)
 
   vim.diagnostic.config({
-    float = { source = true }, -- border comes from vim.o.winborder
-    -- default [d / ]d (with counts) open the float after jumping
+    float = { source = true },
     jump = {
       on_jump = function(_, bufnr)
         vim.diagnostic.open_float({ bufnr = bufnr, scope = 'cursor', focus = false })
@@ -111,7 +93,6 @@ M.setup = function()
     },
   })
 
-  -- runtime/vim globals for nvim config files come from lazydev (plugins/coding.lua)
   vim.lsp.config('lua_ls', {
     settings = { Lua = { diagnostics = { disable = { 'missing-fields' } } } },
   })
@@ -144,9 +125,9 @@ M.setup = function()
   })
 
   vim.lsp.config('qmlls', {
-    cmd = { 'qmlls', '-E' }, -- -E: imports from QML_IMPORT_PATH (set per project, e.g. devenv)
+    cmd = { 'qmlls', '-E' },
     root_markers = { '.qmlls.ini', 'plugin.json', 'CMakeLists.txt', '.git' },
-    -- qmlls 6.12 sends broken semanticTokens/full/delta edits; force full requests
+    -- Work around a qmlls 6.12 bug that breaks highlighting.
     on_init = function(client)
       local st = client.server_capabilities.semanticTokensProvider
       if st and type(st.full) == 'table' then
@@ -155,7 +136,6 @@ M.setup = function()
     end,
   })
 
-  -- Never reformat on save through these servers: other people's files (format via conform only).
   for _, server in ipairs({ 'cssls', 'jsonls', 'html' }) do
     vim.lsp.config(server, { init_options = { provideFormatter = false } })
   end
@@ -168,7 +148,7 @@ M.setup = function()
     'nixd',
     'basedpyright',
     'ts_ls',
-    'astro', -- Needs typescript in the project's node_modules; fails to start without it.
+    'astro',
     'gopls',
     'rust_analyzer',
     'texlab',

@@ -1,32 +1,28 @@
 {
   den.aspects.base-packages = {
-    nixos =
-      { pkgs, ... }:
-      {
-        environment.systemPackages = with pkgs; [
-          vim
-          wget
-        ];
-      };
+    nixos = { pkgs, ... }: {
+      environment.systemPackages = with pkgs; [
+        vim
+        wget
+      ];
+    };
 
-    homeManager =
-      { pkgs, ... }:
-      {
-        home.packages = with pkgs; [
-          cowsay
-          fortune
-        ];
-        # vim stays as a terminal fallback; hide its launcher entries.
-        xdg.desktopEntries = {
-          gvim = {
-            name = "GVim";
-            noDisplay = true;
-          };
-          vim = {
-            name = "Vim";
-            noDisplay = true;
-          };
+    homeManager = { pkgs, ... }: {
+      home.packages = with pkgs; [
+        cowsay
+        fortune
+      ];
+      # Hide vim from the app launcher.
+      xdg.desktopEntries = {
+        gvim = {
+          name = "GVim";
+          noDisplay = true;
+        };
+        vim = {
+          name = "Vim";
+          noDisplay = true;
         };
       };
+    };
   };
 }

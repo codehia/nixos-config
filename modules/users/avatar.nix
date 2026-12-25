@@ -1,5 +1,3 @@
-# Greeter avatar per user, from users/<name>/<name>.jpg. Host-side: den fans this
-# `{ user, ... }` aspect out once per user on the host.
 {
   den.aspects.avatar =
     { user, ... }:

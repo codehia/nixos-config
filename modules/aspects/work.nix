@@ -29,13 +29,11 @@
           };
         };
         apps = "${config.home.profileDirectory}/share/applications";
-        # -a with Tuta's runAsTrayApp setting starts it hidden in the tray.
         tutaHidden = pkgs.makeDesktopItem {
           name = "tutanota-desktop";
           desktopName = "Tuta";
           exec = "tutanota-desktop -a";
         };
-        # -i: start in the tray.
         remminaTray = pkgs.makeDesktopItem {
           name = "remmina-tray";
           desktopName = "Remmina";
@@ -49,7 +47,6 @@
           tuta
         ];
 
-        # Work apps at login via XDG autostart (Remmina itself: dev-tools).
         xdg.autostart = {
           enable = true;
           entries = [
@@ -59,8 +56,7 @@
           ];
         };
 
-        # Electron registers its tray icon once at launch; DMS (Type=notify) reports
-        # ready only after its StatusNotifierWatcher is up.
+        # Wait for DMS, so tray icons show.
         xdg.configFile."systemd/user/app-@autostart.service.d/after-dms.conf".text = ''
           [Unit]
           After=dms.service

@@ -1,15 +1,7 @@
--- =============================================================================
--- EDITOR PLUGINS
--- =============================================================================
-
 local lzextras = require('lzextras')
 
--- SELECT fires on every list:select() (including prev/next), so this tracks
--- the last two visited harpoon indices for the <leader>hl toggle
 local harpoon_recent = { cur = nil, prev = nil }
 
--- upstream harpoon2 README "Telescope" snippet. To remove/reorder entries use
--- harpoon's own quick menu (<leader>hh): dd a line, then :w or close it.
 local function harpoon_telescope()
   local conf = require('telescope.config').values
   local file_paths = {}
@@ -27,10 +19,6 @@ local function harpoon_telescope()
 end
 
 return {
-  -- ---------------------------------------------------------------------------
-  -- Telescope — fuzzy finder
-  -- pname: telescope.nvim
-  -- ---------------------------------------------------------------------------
   {
     'telescope.nvim',
     event = 'DeferredUIEnter',
@@ -75,17 +63,9 @@ return {
       vim.keymap.set('n', '<leader>s/', function()
         builtin.live_grep({ grep_open_files = true, prompt_title = 'Live Grep in Open Files' })
       end, { desc = '[S]earch [/] in Open Files' })
-      -- <leader>sG — live grep with glob filter (excludes hidden files/dirs)
-      -- <leader>sH — same but includes hidden files (dotfiles, .git, etc.)
-      --   files only:  *.py          (search only in Python files)
-      --   text only:   use <leader>sg instead (no glob needed)
-      --   combo:       *.py          then type regex in the grep prompt
-      --   multi-glob:  *.py,*.pyi    (comma-separated; one --glob per entry)
-      --   exclude:     !*.test.py    (bang prefix excludes)
       local function grep_with_glob(hidden)
         vim.ui.input({ prompt = 'Glob (e.g. *.py  *.py,*.pyi  !*.test.py): ' }, function(glob)
           if glob and glob ~= '' then
-            -- ripgrep treats '*.py,*.pyi' as one literal glob; pass a list -> one --glob each
             local globs = vim.tbl_map(vim.trim, vim.split(glob, ',', { trimempty = true }))
             local opts = { glob_pattern = globs, prompt_title = 'Live Grep (' .. glob .. ')' }
             if hidden then
@@ -104,18 +84,9 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Treesitter — syntax highlighting + text objects
-  -- pname: nvim-treesitter
-  -- ---------------------------------------------------------------------------
   {
     'nvim-treesitter',
-    -- upstream README: "This plugin does not support lazy-loading."
     lazy = false,
-    -- main-branch rewrite (nixpkgs 26.05+): the configs module and its setup()
-    -- API are gone. Highlighting/folds are native Neovim features enabled per
-    -- buffer; the plugin only ships queries and parser management.
-    -- Fold options live in config/options.lua (vim.treesitter.foldexpr is core).
     after = function()
       vim.api.nvim_create_autocmd('FileType', {
         group = vim.api.nvim_create_augroup('treesitter-attach', { clear = true }),
@@ -126,11 +97,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Treesitter textobjects — select/move/swap (main-branch module API)
-  -- pname: nvim-treesitter-textobjects
-  -- Loaded via on_plugin once nvim-treesitter loads (queries come from it)
-  -- ---------------------------------------------------------------------------
   {
     'nvim-treesitter-textobjects',
     on_plugin = { 'nvim-treesitter' },
@@ -177,25 +143,15 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Conjure — Lisp REPL eval (scheme → mit-scheme via client/scheme/stdio)
-  -- pname: conjure
-  -- self-inits the triggering buffer on load (mapping.lua M.init)
-  -- ---------------------------------------------------------------------------
   {
     'conjure',
     ft = 'scheme',
     before = function()
-      -- no HUD popup; view full output via log split (<localleader>lv)
       vim.g['conjure#log#hud#enabled'] = false
       vim.g['conjure#log#jump_to_latest#enabled'] = true
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Paredit — structural s-expression editing
-  -- pname: nvim-paredit
-  -- ---------------------------------------------------------------------------
   {
     'nvim-paredit',
     ft = 'scheme',
@@ -204,16 +160,11 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Gitsigns — inline git blame, hunk staging, diff
-  -- pname: gitsigns.nvim
-  -- ---------------------------------------------------------------------------
   {
     'gitsigns.nvim',
     event = 'BufReadPost',
     after = function()
       require('gitsigns').setup({
-        -- block-character signs
         signs = {
           add = { text = '▌' },
           change = { text = '▌' },
@@ -262,10 +213,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Diffview — full-tab diff view + file/branch history
-  -- pname: diffview.nvim
-  -- ---------------------------------------------------------------------------
   {
     'diffview.nvim',
     cmd = { 'DiffviewOpen', 'DiffviewClose', 'DiffviewFileHistory' },
@@ -285,14 +232,8 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Oil — file browser replacing netrw
-  -- pname: oil.nvim
-  -- ---------------------------------------------------------------------------
   {
     'oil.nvim',
-    -- upstream README: lazy loading is not recommended (tricky to get right);
-    -- eager load also lets oil, not netrw, handle `nvim .`
     lazy = false,
     after = function()
       require('oil').setup({
@@ -319,10 +260,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Harpoon2 — fast file navigation with telescope integration
-  -- pname: harpoon2
-  -- ---------------------------------------------------------------------------
   {
     'harpoon2',
     keys = {
@@ -374,10 +311,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Trouble — pretty diagnostics / quickfix list
-  -- pname: trouble.nvim
-  -- ---------------------------------------------------------------------------
   {
     'trouble.nvim',
     cmd = 'Trouble',
@@ -399,10 +332,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Todo-comments — highlight TODO/FIXME/etc.
-  -- pname: todo-comments.nvim
-  -- ---------------------------------------------------------------------------
   {
     'todo-comments.nvim',
     event = 'BufReadPost',
@@ -413,10 +342,6 @@ return {
     end,
   },
 
-  -- ---------------------------------------------------------------------------
-  -- Octo — GitHub issues/PRs inside nvim
-  -- pname: octo.nvim
-  -- ---------------------------------------------------------------------------
   {
     'octo.nvim',
     cmd = 'Octo',
@@ -425,7 +350,6 @@ return {
     end,
   },
 
-  -- Dependencies loaded by lze before their parent plugins
   { 'telescope-fzf-native.nvim', dep_of = { 'telescope.nvim' } },
   { 'telescope-ui-select.nvim', dep_of = { 'telescope.nvim' } },
 }

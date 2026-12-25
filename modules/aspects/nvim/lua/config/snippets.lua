@@ -1,10 +1,3 @@
--- =============================================================================
--- CUSTOM SNIPPETS
--- Loaded from the luasnip spec in plugins/coding.lua (after friendly-snippets).
--- Shown by blink.cmp as snippet entries; <Tab>/<S-Tab> jump between nodes.
--- Brace-heavy languages (nix, lua) use '<>' fmt delimiters to avoid {{}} noise.
--- =============================================================================
-
 local ls = require('luasnip')
 local s = ls.snippet
 local i = ls.insert_node
@@ -12,9 +5,6 @@ local rep = require('luasnip.extras').rep
 local fmt = require('luasnip.extras.fmt').fmt
 local events = require('luasnip.util.events')
 
--- pre_expand callback table: inserts `import_line` at the top of the buffer
--- unless `pattern` already matches somewhere in it. ruff_organize_imports
--- sorts the line into the top import block on save.
 local function auto_import(import_line, pattern)
   return {
     [-1] = {
@@ -24,10 +14,7 @@ local function auto_import(import_line, pattern)
         end
         local pos = event_args.expand_pos
         vim.api.nvim_buf_set_lines(0, 0, 0, false, { import_line })
-        -- The expand-position extmark has left gravity, so it does NOT shift
-        -- when the import is inserted exactly at it (trigger at buffer top =
-        -- (0,0) after trigger clearing) — reposition it below the import
-        -- unconditionally; row+1 is correct whether or not it auto-shifted.
+        -- Move the cursor below the inserted import.
         vim.api.nvim_buf_set_extmark(0, require('luasnip.session').ns_id, pos[1] + 1, pos[2], {
           id = event_args.expand_pos_mark_id,
           right_gravity = false,
@@ -37,9 +24,6 @@ local function auto_import(import_line, pattern)
   }
 end
 
--- ---------------------------------------------------------------------------
--- Python
--- ---------------------------------------------------------------------------
 ls.add_snippets('python', {
   s(
     { trig = 'singleton', desc = 'Singleton metaclass + class' },
@@ -172,9 +156,6 @@ if __name__ == '__main__':
   ),
 })
 
--- ---------------------------------------------------------------------------
--- Nix (den/dendritic skeletons for this repo)
--- ---------------------------------------------------------------------------
 ls.add_snippets('nix', {
   s(
     { trig = 'aspect', desc = 'den aspect file (attrset form)' },
@@ -226,9 +207,6 @@ flake-file.inputs.<> = {
   ),
 })
 
--- ---------------------------------------------------------------------------
--- Lua (lze plugin spec for this repo's nvim config)
--- ---------------------------------------------------------------------------
 ls.add_snippets('lua', {
   s(
     { trig = 'lzespec', desc = 'lze plugin spec' },

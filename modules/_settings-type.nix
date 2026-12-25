@@ -1,7 +1,4 @@
-# Settings type generator — copied from den's aspect-settings guide
-# (docs/src/content/docs/guides/aspect-settings.mdx). Walks den.aspects and turns every
-# aspect's `settings` declarations into one typed `host.settings` submodule.
-# `_`-prefixed so import-tree skips it; imported by schema.nix.
+# Gathers the settings each aspect declares (copied as suggested by den).
 { den, lib }:
 let
   inherit (lib) mkOption types;

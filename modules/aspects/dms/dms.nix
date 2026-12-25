@@ -1,19 +1,12 @@
-# DankMaterialShell.
-#   den.aspects.dms        — system services + nixpkgs-unstable dux-shell, and the HM config of every user on the host.
-#   den.aspects.dms.laptop — laptop-only bits. Included by den.aspects.laptop.
-# HM reuses the NixOS package via osConfig, and the HM dms service loads the patched QML (dmsShellDir).
 { den, inputs, ... }:
 let
-  # If matugen is ever re-enabled (DMS_DISABLE_MATUGEN below): runDmsMatugenTemplates must stay true, else its
-  # fallback skip list misses mango/hyprland and reloads mango on every wallpaper change.
   baseSettings = builtins.fromJSON (builtins.readFile ./dms-settings.json);
 
-  # Hide mango stash tag 6 (DMS index 5) unless active. nixpkgs bakes DMS's QML into
-  # the binary, so DMS_SHELL_DIR loads a patched copy; the copy needs nixpkgs' PAM path fixes.
+  # Hide mango tag 6 unless it's active.
   dmsShellDir =
     pkgs: pkg:
     pkgs.runCommand "dms-shell-dir-${pkg.version}" { } ''
-      cp -rL ${pkg.src}/quickshell $out # -L: DCommon is a relative symlink into the source tree
+      cp -rL ${pkg.src}/quickshell $out
       chmod -R u+w $out
       substituteInPlace $out/Common/WorkspaceModel.js \
         --replace-fail 'return tags.map(tag => mangoRecord(tag.tag, tag, screenName));' \
@@ -30,7 +23,6 @@ let
         --replace-fail pam_deny.so ${pkgs.pam}/lib/security/pam_deny.so
     '';
 
-  # The dms aspect's home-manager module. `host` comes from den's class-module injection.
   dmsHome =
     {
       host,
@@ -41,7 +33,6 @@ let
       ...
     }:
     let
-      # Lazy, inside values only: hasAspect must never decide includes.
       isLaptop = host.hasAspect den.aspects.laptop;
       patchBarConfig =
         bar:
@@ -52,16 +43,12 @@ let
         barConfigs = map patchBarConfig baseSettings.barConfigs;
       };
 
-      # Monitor (model or connector name) -> wallpaper folder in the wallpapers input.
-      # DMS matches the connected screen at runtime; entries for absent screens are unused.
       monitorFolders = {
         "LG HDR WQHD" = "ultrawide";
         "eDP-1" = "regular";
       };
       folderPath = folder: "${inputs.wallpapers}/${folder}";
 
-      # DMS only starts cycling a monitor once it shows a wallpaper from its folder,
-      # so each monitor starts on that folder's first file (skipping .gitkeep).
       firstWallpaper =
         folder:
         lib.findFirst (file: !lib.hasPrefix "." (baseNameOf file)) null (
@@ -75,24 +62,22 @@ let
         folderPath = folderPath folder;
       };
 
-      # Same package the NixOS module installs (nixpkgs-unstable dux-shell).
       dmsCfg = osConfig.programs.dank-material-shell;
     in
     {
       imports = [ inputs.dms.homeModules.dank-material-shell ];
 
-      # HM can only symlink; link the Nix copy beside it and copy it in when it changes.
-      xdg.stateFile."dms/session.json" = {
-        target = "dms/session.nix.json";
-        onChange = ''install -m644 "${config.xdg.stateHome}/dms/session.nix.json" "${config.xdg.stateHome}/dms/session.json"'';
+      xdg = {
+        stateFile."dms/session.json" = {
+          target = "dms/session.nix.json";
+          onChange = ''install -m644 "${config.xdg.stateHome}/dms/session.nix.json" "${config.xdg.stateHome}/dms/session.json"'';
+        };
+        configFile = {
+          "dms/plugins/dankPomodoroTimer".force = true;
+          # Skip the What's New popup.
+          "dms/.changelog-${lib.versions.majorMinor dmsCfg.package.version}".text = "";
+        };
       };
-
-      # Replaces a leftover real dir from a pre-nix install.
-      xdg.configFile."dms/plugins/dankPomodoroTimer".force = true;
-
-      # DMS shows "What's New" until ~/.config/dms/.changelog-<major.minor> exists.
-      # Pre-create it for the installed version so the popup never appears.
-      xdg.configFile."dms/.changelog-${lib.versions.majorMinor dmsCfg.package.version}".text = "";
 
       programs.dank-material-shell = {
         enable = true;
@@ -101,16 +86,13 @@ let
         enableVPN = true;
         enableDynamicTheming = false;
         enableAudioWavelength = false;
-        enableCalendarEvents = false; # no khal; DMS uses dcal (dms nixos block)
+        enableCalendarEvents = false;
         inherit settings;
         session = {
           perMonitorWallpaper = true;
           monitorWallpapers = lib.mapAttrs (_monitor: firstWallpaper) monitorFolders;
           monitorCyclingSettings = lib.mapAttrs (_monitor: cyclingSettings) monitorFolders;
 
-          # Night light: warm amber after 18:00, neutral during the day.
-          # DMS's built-in wlr-gamma-control-v1 — one implementation for every
-          # compositor (hyprsunset was removed in favor of this).
           nightModeEnabled = true;
           nightModeAutoEnabled = true;
           nightModeAutoMode = "time";
@@ -122,7 +104,7 @@ let
           nightModeEndMinute = 0;
         };
         plugins = {
-          dayAgenda.src = ./day-agenda; # local dash card: today's events
+          dayAgenda.src = ./day-agenda;
           dankPomodoroTimer.src =
             pkgs.fetchFromGitHub {
               owner = "AvengeMedia";
@@ -131,8 +113,6 @@ let
               hash = "sha256-/155wFIotV9xiZzX9XRGs3ANjBcLJwS4kNDDNO6WkF0=";
             }
             + "/DankPomodoroTimer";
-          # `=` trigger. qalc by store path (not PATH) for unit + currency conversion;
-          # exchange rates refresh at most daily.
           calculator = {
             src = pkgs.fetchFromGitHub {
               owner = "rochacbruno";
@@ -145,7 +125,6 @@ let
               qalcCommand = ''${pkgs.libqalculate}/bin/qalc -i -t -set "decimal comma off" -set "update exchange rates 1" -c 0'';
             };
           };
-          # Markdown preview + syntax highlighting in the DMS notepad (renders via `dms chroma`).
           dankNotepadModule.src =
             pkgs.fetchFromGitHub {
               owner = "duxlabs-dev";
@@ -154,7 +133,6 @@ let
               hash = "sha256-9JQCQBKdGr+t1lzYttda/NUXdyGA2oq7CSE/3nHkWdE=";
             }
             + "/DankNotepadModule";
-          # `@` trigger; opens results via xdg-open.
           webSearch.src = pkgs.fetchFromGitHub {
             owner = "devnullvoid";
             repo = "dms-web-search";
@@ -170,13 +148,12 @@ let
       };
 
       systemd.user.services.dms = {
-        # Bypass qt5ct: its kvantum style deadlocks quickshell (qtsvg mismatch).
         Service.Environment = [
+          # The kvantum Qt theme freezes DMS.
           "QT_QPA_PLATFORMTHEME=gtk3"
-          "DMS_DISABLE_MATUGEN=1" # colors come from rose-pine-nix; the light/dark toggle still works
-          "DMS_SHELL_DIR=${dmsShellDir pkgs.unstable dmsCfg.package}" # unstable: same fprintd/pam as dux-shell
+          "DMS_DISABLE_MATUGEN=1"
+          "DMS_SHELL_DIR=${dmsShellDir pkgs.unstable dmsCfg.package}"
         ];
-        # UWSM never creates hyprland-session.target.
         Install.WantedBy = lib.mkForce [ "graphical-session.target" ];
       };
     };
@@ -188,7 +165,6 @@ in
       flake = false;
     };
     dms = {
-      # Modules only (the package comes from nixpkgs-unstable). `stable` = latest release, not master/beta.
       url = "github:duxlabs-dev/dux-shell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
@@ -208,7 +184,6 @@ in
           desc = "App launcher";
         }
 
-        # Media / brightness
         {
           mods = "none";
           key = "F1";
@@ -246,7 +221,6 @@ in
           desc = "Brightness up";
         }
 
-        # DMS toggles
         {
           mods = "super+shift";
           key = "p";
@@ -285,61 +259,47 @@ in
         }
       ];
 
-      nixos =
-        {
-          host,
-          pkgs,
-          ...
-        }:
-        {
-          imports = [
-            inputs.dms.nixosModules.dank-material-shell
-            inputs.dank-greeter.nixosModules.default
-          ];
-          programs = {
+      nixos = { host, pkgs, ... }: {
+        imports = [
+          inputs.dms.nixosModules.dank-material-shell
+          inputs.dank-greeter.nixosModules.default
+        ];
+        programs = {
 
-            # Replaces tuigreet as greetd's default_session; greetd.nix keeps initial_session.
-            dms-greeter = {
-              enable = true;
-              compositor = {
-                name = "mango";
-                # mango needs a config file: without -C it looks in ~/.config/mango (greeter HOME
-                # is /var/empty) then /etc/mango (absent on NixOS). Upstream's baseline is a comment.
-                customConfig = ''
-                  # dms-greeter mango config
-                '';
-              };
-              configHome = "/home/${host.settings.greetd.user}";
+          dms-greeter = {
+            enable = true;
+            compositor = {
+              name = "mango";
+              customConfig = ''
+                # dms-greeter mango config
+              '';
             };
-            dank-material-shell = {
-              enable = true;
-              package = pkgs.dux-shell; # Hydra-cached; patch applied via DMS_SHELL_DIR
-              enableCalendarEvents = false; # defaults on and installs khal; DMS uses dcal
-            };
-            # Calendar backend for DMS (replaces khal). Unit ships in the package.
-            dux-calendar = {
-              enable = true;
-              package = pkgs.dux-calendar;
-              systemd.enable = true;
-            };
-            # File/folder index for the DMS launcher (DSearchService).
-            dux-search = {
-              enable = true;
-              package = pkgs.dux-search;
-            };
+            configHome = "/home/${host.settings.greetd.user}";
           };
-          systemd = {
-            user.services.dcal.environment.DANKCAL_NO_TRAY = "1"; # no tray icon; reopen with `dcal show`
+          dank-material-shell = {
+            enable = true;
+            package = pkgs.dux-shell;
+            enableCalendarEvents = false;
           };
-          # DMS enables power-profiles-daemon by default, which conflicts with TLP.
-          services.power-profiles-daemon.enable = false;
+          dux-calendar = {
+            enable = true;
+            package = pkgs.dux-calendar;
+            systemd.enable = true;
+          };
+          dux-search = {
+            enable = true;
+            package = pkgs.dux-search;
+          };
         };
+        systemd = {
+          user.services.dcal.environment.DANKCAL_NO_TRAY = "1";
+        };
+        # Conflicts with TLP.
+        services.power-profiles-daemon.enable = false;
+      };
 
-      # Every user of a host with DMS gets the home half; it reads the
-      # programs.dank-material-shell option this aspect's nixos half declares.
       homeManager = dmsHome;
 
-      # Laptop-only DMS bits. Included by den.aspects.laptop.
       laptop = {
         menus = [
           {
@@ -351,21 +311,19 @@ in
           }
         ];
 
-        homeManager =
-          { pkgs, ... }:
-          {
-            programs.dank-material-shell.plugins.dankBatteryAlerts = {
-              src =
-                pkgs.fetchFromGitHub {
-                  owner = "AvengeMedia";
-                  repo = "dms-plugins";
-                  rev = "a759ddfccb021ef7e6824685e7a1c3728170977e";
-                  hash = "sha256-s6zQvPoTaJYMA8A/vUEgQhTE/VhQJZwcGw1ET6bOYKg=";
-                }
-                + "/DankBatteryAlerts";
-              settings.warningThreshold = 15;
-            };
+        homeManager = { pkgs, ... }: {
+          programs.dank-material-shell.plugins.dankBatteryAlerts = {
+            src =
+              pkgs.fetchFromGitHub {
+                owner = "AvengeMedia";
+                repo = "dms-plugins";
+                rev = "a759ddfccb021ef7e6824685e7a1c3728170977e";
+                hash = "sha256-s6zQvPoTaJYMA8A/vUEgQhTE/VhQJZwcGw1ET6bOYKg=";
+              }
+              + "/DankBatteryAlerts";
+            settings.warningThreshold = 15;
           };
+        };
       };
     };
   };

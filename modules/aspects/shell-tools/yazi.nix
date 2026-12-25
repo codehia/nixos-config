@@ -1,31 +1,26 @@
-# yazi — terminal file manager with preview support.
-# Themed by rose-pine-nix.
-# Shell wrapper "y" changes cwd on exit.
 {
   den.aspects.shell-tools = {
-    homeManager =
-      { pkgs, ... }:
-      {
-        programs.yazi = {
-          enable = true;
-          shellWrapperName = "y";
-          settings = {
-            mgr = {
-              show_hidden = false;
-              sort_by = "natural";
-              sort_sensitive = false;
-            };
+    homeManager = { pkgs, ... }: {
+      programs.yazi = {
+        enable = true;
+        shellWrapperName = "y";
+        settings = {
+          mgr = {
+            show_hidden = false;
+            sort_by = "natural";
+            sort_sensitive = false;
           };
         };
-
-        home.packages = with pkgs; [
-          ffmpegthumbnailer # video thumbnails
-          unar # archive previews
-          poppler-utils # PDF previews
-          exiftool # file metadata
-          fd # file search
-          imagemagick # image conversion fallback
-        ];
       };
+
+      home.packages = with pkgs; [
+        ffmpegthumbnailer
+        unar
+        poppler-utils
+        exiftool
+        fd
+        imagemagick
+      ];
+    };
   };
 }

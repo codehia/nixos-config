@@ -1,5 +1,3 @@
-# Workstation host — aspect definition + host declaration.
-# Hardware and disko configs live in ./_nixos, imported by den's import-tree battery (schema.nix).
 { den, ... }:
 {
   den = {

@@ -1,6 +1,4 @@
 # shellcheck shell=bash
-# Your processes, busiest first → SIGTERM.
-# Name from argv[0]: comm is cut to 15 chars and Nix wrappers show as .foo-wrapped.
 procs=$(ps -u "$USER" -o pid=,pcpu=,args= --sort=-pcpu | awk '{
   n = $3; sub(/.*\//, "", n); sub(/^\./, "", n); sub(/-wrapped$/, "", n)
   printf "%s\t%s  ·  %s%% CPU  ·  pid %s\n", $1, n, $2, $1

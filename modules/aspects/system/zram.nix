@@ -1,4 +1,3 @@
-# Compressed swap in RAM using lz4. On every host (base-system).
 {
   den.aspects.zram = {
     nixos.zramSwap = {

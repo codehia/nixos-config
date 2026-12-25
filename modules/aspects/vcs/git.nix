@@ -5,7 +5,6 @@
         delta = {
           enable = true;
           enableGitIntegration = true;
-          # lazygit's diff pane uses these too (lazygit.nix diffRenderers).
           options = {
             side-by-side = true;
             line-numbers = true;

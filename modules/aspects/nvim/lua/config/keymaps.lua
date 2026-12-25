@@ -1,15 +1,6 @@
--- =============================================================================
--- KEYMAPS
--- =============================================================================
-
--- Move lines in visual mode
 vim.keymap.set('v', 'J', ":m '>+1<CR>gv=gv", { desc = 'Moves Line Down' })
 vim.keymap.set('v', 'K', ":m '<-2<CR>gv=gv", { desc = 'Moves Line Up' })
 
--- Centered scrolling
--- The centering (zz/zv) must run after mini.animate's scroll animation
--- finishes — appended directly it fires mid-animation and causes flicker
--- (:h MiniAnimate.config.scroll)
 local function scroll_centered(key, center)
   return function()
     local count = vim.v.count > 0 and vim.v.count or ''
@@ -31,49 +22,37 @@ vim.keymap.set('n', '<C-u>', scroll_centered('<C-u>', 'zz'), { desc = 'Scroll Up
 vim.keymap.set('n', 'n', scroll_centered('n', 'zvzz'), { desc = 'Next Search Result' })
 vim.keymap.set('n', 'N', scroll_centered('N', 'zvzz'), { desc = 'Previous Search Result' })
 
--- Remap for dealing with word wrap
 vim.keymap.set('n', 'k', "v:count == 0 ? 'gk' : 'k'", { expr = true, silent = true })
 vim.keymap.set('n', 'j', "v:count == 0 ? 'gj' : 'j'", { expr = true, silent = true })
 
--- Diagnostic keymaps ([d / ]d are Neovim defaults; float-on-jump is set via
--- vim.diagnostic.config({ jump = ... }) in config/lsp.lua)
 vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, { desc = 'Show diagnostic [E]rror messages' })
 
--- Window navigation
 vim.keymap.set('n', '<C-h>', '<C-w><C-h>', { desc = 'Move focus to the left window' })
 vim.keymap.set('n', '<C-l>', '<C-w><C-l>', { desc = 'Move focus to the right window' })
 vim.keymap.set('n', '<C-j>', '<C-w><C-j>', { desc = 'Move focus to the lower window' })
 vim.keymap.set('n', '<C-k>', '<C-w><C-k>', { desc = 'Move focus to the upper window' })
 
--- Window resize
 vim.keymap.set('n', '<M-h>', '<cmd>vertical resize -5<cr>', { desc = 'Narrow window' })
 vim.keymap.set('n', '<M-l>', '<cmd>vertical resize +5<cr>', { desc = 'Widen window' })
 vim.keymap.set('n', '<M-j>', '<cmd>resize -3<cr>', { desc = 'Shorten window' })
 vim.keymap.set('n', '<M-k>', '<cmd>resize +3<cr>', { desc = 'Heighten window' })
 
--- Buffer navigation
 vim.keymap.set('n', '<S-h>', ':bprevious<CR>', { desc = 'Previous buffer', silent = true })
 vim.keymap.set('n', '<S-l>', ':bnext<CR>', { desc = 'Next buffer', silent = true })
 vim.keymap.set('n', '<leader>bb', '<cmd>e #<cr>', { desc = 'Switch to Other Buffer' })
 vim.keymap.set('n', '<leader>bd', '<cmd>bdelete<cr>', { desc = 'Delete Buffer' })
 
--- [b ]b [q ]q are Neovim defaults. y/p already use the system clipboard
--- (clipboard=unnamedplus); Visual P pastes without overwriting the register.
 vim.keymap.set('i', '<C-p>', '<C-r><C-p>+', { silent = true, desc = 'Paste from clipboard from within insert mode' })
 
--- Clear search highlight
 vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
 
--- Exit terminal mode
 vim.keymap.set('t', '<Esc><Esc>', '<C-\\><C-n>', { desc = 'Exit terminal mode' })
 
--- Arrow key warnings
 vim.keymap.set({ 'n', 'i', 'v' }, '<left>', '<cmd>echo "Use h to move!!"<CR>')
 vim.keymap.set({ 'n', 'i', 'v' }, '<right>', '<cmd>echo "Use l to move!!"<CR>')
 vim.keymap.set({ 'n', 'i', 'v' }, '<up>', '<cmd>echo "Use k to move!!"<CR>')
 vim.keymap.set({ 'n', 'i', 'v' }, '<down>', '<cmd>echo "Use j to move!!"<CR>')
 
--- Fold keymaps
 local function close_all_folds()
   vim.api.nvim_exec2('%foldc!', { output = false })
 end
@@ -83,16 +62,12 @@ end
 vim.keymap.set('n', 'zR', open_all_folds, { desc = 'Open all folds' })
 vim.keymap.set('n', 'zM', close_all_folds, { desc = 'Close all folds' })
 
--- Save file
 vim.keymap.set({ 'i', 'x', 'n', 's' }, '<C-s>', '<cmd>w<cr><esc>', { desc = 'Save File' })
 
--- New file
 vim.keymap.set('n', '<leader>fn', '<cmd>enew<cr>', { desc = 'New File' })
 
--- Quit
 vim.keymap.set('n', '<leader>qq', '<cmd>qa<cr>', { desc = 'Quit All' })
 
--- Built-in undotree (nvim 0.12, packadd nvim.undotree)
 vim.keymap.set('n', '<leader>tu', function()
   vim.cmd.packadd('nvim.undotree')
   vim.cmd.Undotree()

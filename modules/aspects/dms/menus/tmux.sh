@@ -1,6 +1,4 @@
 # shellcheck shell=bash
-# Running sessions. Enter attaches (a new name creates one), Ctrl+R renames,
-# Ctrl+D kills. `dms dmenu --keybind N=…` exits 9+N when accepted that way.
 attach() { setsid -f ghostty -e tmux new-session -A -s "$1"; }
 
 sessions=$(tmux list-sessions -F '#S' 2>/dev/null || true)

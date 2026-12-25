@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# PipeWire sinks, current default highlighted → wpctl set-default.
 sinks=$(pw-dump | jq -r '.[] | select(.info.props."media.class" == "Audio/Sink")
   | "\(.id)\t\(.info.props."node.description")"')
 [ -n "$sinks" ] || exit 0

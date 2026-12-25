@@ -1,6 +1,3 @@
-# SSH service and user key management.
-# User key (ssh_user_ed25519_key): sourced from secrets/<username>.yaml → ~/.ssh/id_ed25519
-# Placed via system-level sops (NixOS activation) — reliable on every boot for all users.
 { den, lib, ... }:
 {
   den.aspects.ssh = {
@@ -10,8 +7,7 @@
       den.aspects.ssh.user-key
     ];
 
-    # Host-side, per user: den fans this `{ user, ... }` aspect out once per user on
-    # the host. Skipped for a user without secrets/<user>.yaml.
+    # Install the SSH key of each user that has a secrets file.
     user-key =
       { user, ... }:
       let

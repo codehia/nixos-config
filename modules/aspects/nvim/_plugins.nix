@@ -5,7 +5,6 @@
 }:
 with pkgs.vimPlugins;
 {
-  # Startup (lazy = false)
   lze = {
     data = lze;
     lazy = false;
@@ -23,14 +22,13 @@ with pkgs.vimPlugins;
     lazy = false;
   };
 
-  # General (lazy = true, loaded by lze in lua/)
   mini = {
     data = mini-nvim;
     lazy = true;
   };
   lspconfig = {
     data = nvim-lspconfig;
-    lazy = false; # lsp/*.lua server defaults must be on 'runtimepath'
+    lazy = false;
   };
   blink-cmp = {
     data = blink-cmp;
@@ -163,7 +161,7 @@ with pkgs.vimPlugins;
   };
   rainbow-delimiters = {
     data = rainbow-delimiters-nvim;
-    lazy = false; # its plugin/ file attaches on FileType itself
+    lazy = false;
   };
   rulebook = {
     data = rulebookPlugin;

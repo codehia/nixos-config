@@ -1,5 +1,4 @@
 # shellcheck shell=bash
-# Battery charge mode; current one highlighted. `tlp setcharge` alone re-applies tlp.nix's thresholds.
 active=1
 [ "$(cat /sys/class/power_supply/BAT0/charge_control_end_threshold)" -lt 100 ] && active=0
 

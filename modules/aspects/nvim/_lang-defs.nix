@@ -1,5 +1,3 @@
-# Per-language definitions: packages, formatters, and linters.
-# Consumed by nvim.nix to compose extraPackages and expose metadata to Lua.
 { pkgs }:
 {
   general = {
@@ -17,8 +15,8 @@
       shfmt
       shellcheck
       markdownlint-cli
-      mermaid-cli # mmdc for snacks.image mermaid rendering
-      imagemagick # snacks.image conversion for non-PNG images
+      mermaid-cli
+      imagemagick
       djlint
       yamllint
       actionlint
@@ -36,11 +34,10 @@
       sh = [ "shellcheck" ];
       bash = [ "shellcheck" ];
       fish = [ "fish" ];
-      # config-gated in coding.lua: silent unless the repo has a config
       markdown = [ "markdownlint" ];
       yaml = [
-        "yamllint" # config-gated
-        "actionlint" # path-gated: .github/workflows only
+        "yamllint"
+        "actionlint"
       ];
     };
   };
@@ -56,7 +53,6 @@
       lua = [ "stylua" ];
     };
     linters = {
-      # both config-gated in coding.lua; first with a config wins
       lua = [
         "selene"
         "luacheck"
@@ -166,13 +162,13 @@
       rust-analyzer
       rustfmt
       clippy
-      rustc # lspconfig's rust_analyzer root_dir calls `rustc --print sysroot`
+      rustc
       cargo
     ];
     formatters = {
       rust = [ "rustfmt" ];
     };
-    linters = { }; # rust-analyzer runs clippy on save (check.command in lsp.lua)
+    linters = { };
   };
 
   astro = {
@@ -203,34 +199,34 @@
 
   c = {
     packages = with pkgs; [
-      clang-tools # clangd, clang-format, clang-tidy
+      clang-tools
     ];
     formatters = {
       c = [ "clang-format" ];
       cpp = [ "clang-format" ];
     };
-    linters = { }; # clangd runs clang-tidy diagnostics itself
+    linters = { };
   };
 
   qml = {
     packages = with pkgs; [
-      kdePackages.qtdeclarative # qmlls, qmlformat, qmllint
+      kdePackages.qtdeclarative
     ];
     formatters = {
       qml = [ "qmlformat" ];
     };
-    linters = { }; # qmlls already reports qmllint diagnostics
+    linters = { };
   };
 
   csharp = {
-    packages = with pkgs; [ roslyn-ls ]; # Microsoft's server (VS Code C#); handles large solutions
+    packages = with pkgs; [ roslyn-ls ];
     formatters = { };
     linters = { };
   };
 
   web = {
     packages = with pkgs; [
-      vscode-langservers-extracted # cssls, jsonls, html
+      vscode-langservers-extracted
       tailwindcss-language-server
     ];
     formatters = { };
@@ -239,7 +235,7 @@
 
   powershell = {
     packages = with pkgs; [
-      powershell # pwsh, runs powershell-editor-services
+      powershell
       powershell-editor-services
     ];
     formatters = { };
@@ -248,7 +244,7 @@
 
   scheme = {
     packages = with pkgs; [
-      mitscheme # conjure's default scheme REPL (client/scheme/stdio)
+      mitscheme
     ];
     formatters = { };
     linters = { };

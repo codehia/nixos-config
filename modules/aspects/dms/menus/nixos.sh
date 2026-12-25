@@ -1,6 +1,4 @@
 # shellcheck shell=bash
-# Justfile recipes ($NH_FLAKE/Justfile) → run in ghostty, which stays open after
-# the command so the output (and any sudo prompt) is visible.
 recipes=(install boot test dry up history clean)
 labels=(
   "Switch (build + activate)"

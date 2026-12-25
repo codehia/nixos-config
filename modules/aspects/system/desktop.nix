@@ -1,4 +1,3 @@
-# Graphical session bundle — aspects required for graphical desktop hosts.
 { den, ... }:
 {
   den.aspects.graphical-session = {

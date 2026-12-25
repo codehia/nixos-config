@@ -1,7 +1,4 @@
 # shellcheck shell=bash
-# Journal notes in the Obsidian vault, opened in the DMS notepad. Today's note is the
-# first row (Enter = today); older notes follow, newest first; a typed name that
-# doesn't exist yet creates <name>.md.
 dir="$HOME/workspace/github.com/codehia/vault/Journal"
 mkdir -p "$dir"
 today="$(date +%F).md"

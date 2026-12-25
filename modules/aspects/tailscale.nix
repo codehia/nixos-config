@@ -12,14 +12,13 @@
           enable = true;
           package = pkgs.unstable.tailscale;
           openFirewall = true;
-          # Runs `tailscale` without sudo until someone logs in (PAM rule below).
           extraSetFlags = [ "--operator=${host.settings.greetd.user}" ];
         };
         networking.firewall = {
           trustedInterfaces = [ "tailscale0" ];
           checkReversePath = "loose";
         };
-        # Whoever logs in through the greeter becomes the tailnet operator.
+        # Make logged in user the operator.
         security.pam.services.greetd.rules.session.tailscale-operator = {
           order = 12000;
           control = "optional";
@@ -32,9 +31,6 @@
         };
       };
 
-    # Trayscale tray icon at login via XDG autostart (the official `tailscale systray`
-    # has no Taildrop send). Every user gets it; Trayscale, the Nautilus extension and
-    # `tailscale file get` work fully only for the operator.
     homeManager =
       {
         pkgs,
@@ -57,14 +53,12 @@
         };
       in
       {
-        # unstable to match the unstable tailscaled; stable 0.18.9 gets "400 Bad Request" from it.
         home.packages = [ pkgs.unstable.trayscale ];
         xdg.autostart = {
           enable = true;
           entries = [ "${tray}/share/applications/trayscale-tray.desktop" ];
         };
-
-        # Nautilus right-click "Taildrop" submenu listing online peers.
+        # Add a Taildrop menu to Nautilus.
         home.sessionVariables.NAUTILUS_4_EXTENSION_DIR = "${pkgs.nautilus-python}/lib/nautilus/extensions-4";
         xdg.dataFile."nautilus-python/extensions/taildrop.py".source = "${nautilusTaildrop}/taildrop.py";
 
