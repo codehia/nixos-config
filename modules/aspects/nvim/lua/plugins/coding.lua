@@ -204,6 +204,7 @@ return {
           'eslint.config.mjs',
           'eslint.config.cjs',
           'eslint.config.ts',
+          'eslint.config.mts',
         },
         selene = { 'selene.toml' },
         luacheck = { '.luacheckrc' },
