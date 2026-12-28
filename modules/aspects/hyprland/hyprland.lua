@@ -150,7 +150,9 @@ end)
 
 -- Focus windows that ask for focus.
 hl.on('window.urgent', function(w)
-  hl.dispatch(hl.dsp.focus({ window = w }))
+  if w.class ~= SCRATCHPADS.whatsapp.class then
+    hl.dispatch(hl.dsp.focus({ window = w }))
+  end
 end)
 
 -- Move windows opened from a scratchpad to the normal workspace.
@@ -320,9 +322,6 @@ hl.bind(
   ),
   { description = 'Screenshot: annotate area' }
 )
-
-hl.bind('SUPER + SHIFT + C', hl.dsp.reload_config(), { description = 'Reload config' })
-hl.bind('SUPER + SHIFT + Q', exec('uwsm stop'), { description = 'Quit session' })
 
 hl.bind('SUPER + mouse:272', hl.dsp.window.drag(), { mouse = true, description = 'Drag window' })
 hl.bind('SUPER + mouse:273', hl.dsp.window.resize(), { mouse = true, description = 'Resize window' })

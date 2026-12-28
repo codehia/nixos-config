@@ -285,7 +285,6 @@
                   "SUPER+ALT,p,spawn,${screenshotAnnotate} # Screenshot: annotate area"
 
                   "SUPER+SHIFT,c,reload_config # Reload config"
-                  "SUPER+SHIFT,q,quit # Quit session"
                 ];
 
               mousebind = [
