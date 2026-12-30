@@ -27,7 +27,6 @@
         historyLimit = 100000;
         prefix = "C-a";
         baseIndex = 1;
-        newSession = true;
         tmuxp.enable = true;
         plugins = with pkgs.tmuxPlugins; [
           sensible
