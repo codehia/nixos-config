@@ -219,7 +219,7 @@
   };
 
   csharp = {
-    packages = with pkgs; [ roslyn-ls ];
+    packages = with pkgs; [ unstable.roslyn-ls ];
     formatters = { };
     linters = { };
   };
