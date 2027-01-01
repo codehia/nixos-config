@@ -44,6 +44,7 @@ let
           specs = import ./_plugins.nix {
             inherit pkgs lzextrasLatest;
             rulebookPlugin = config.nvim-lib.mkPlugin "nvim-rulebook" inputs.nvim-rulebook;
+            diffbanditPlugin = config.nvim-lib.mkPlugin "diffbandit.nvim" inputs.diffbandit-nvim;
           };
           info = {
             nixdExtras.nixpkgs = "import ${pkgs.path} {}";
@@ -87,6 +88,10 @@ in
     };
     nvim-rulebook = {
       url = "github:chrisgrieser/nvim-rulebook";
+      flake = false;
+    };
+    diffbandit-nvim = {
+      url = "github:CoreyKaylor/diffbandit.nvim";
       flake = false;
     };
   };

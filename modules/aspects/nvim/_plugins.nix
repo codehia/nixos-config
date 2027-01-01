@@ -2,6 +2,7 @@
   pkgs,
   lzextrasLatest,
   rulebookPlugin,
+  diffbanditPlugin,
 }:
 with pkgs.vimPlugins;
 {
@@ -56,6 +57,10 @@ with pkgs.vimPlugins;
   };
   diffview = {
     data = diffview-nvim;
+    lazy = true;
+  };
+  diffbandit = {
+    data = diffbanditPlugin;
     lazy = true;
   };
   which-key = {

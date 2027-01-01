@@ -380,6 +380,22 @@
         "type": "github"
       }
     },
+    "diffbandit-nvim": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798726017,
+        "narHash": "sha256-ciBRnNVBRJgrKHQzjeRrX3dfpJFNa83rbmxIlaOjp88=",
+        "owner": "CoreyKaylor",
+        "repo": "diffbandit.nvim",
+        "rev": "05f02b13c782eb35d90007797e10046ca9abb968",
+        "type": "github"
+      },
+      "original": {
+        "owner": "CoreyKaylor",
+        "repo": "diffbandit.nvim",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -1277,6 +1293,7 @@
         "claude-desktop": "claude-desktop",
         "dank-greeter": "dank-greeter",
         "den": "den",
+        "diffbandit-nvim": "diffbandit-nvim",
         "disko": "disko",
         "dms": "dms",
         "flake-file": "flake-file",

@@ -34,6 +34,10 @@
     den = {
       url = "github:denful/den";
     };
+    diffbandit-nvim = {
+      url = "github:CoreyKaylor/diffbandit.nvim";
+      flake = false;
+    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";

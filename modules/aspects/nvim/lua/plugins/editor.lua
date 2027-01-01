@@ -233,6 +233,24 @@ return {
   },
 
   {
+    'diffbandit.nvim',
+    cmd = { 'DiffBandit' },
+    keys = {
+      lzextras.key2spec('n', '<leader>gD', '<cmd>DiffBandit git<CR>', { desc = 'DiffBandit: changes' }),
+      lzextras.key2spec('n', '<leader>gh', function()
+        vim.cmd.DiffBandit({ args = { 'log', '--', '--', vim.fn.expand('%:p') } })
+      end, { desc = 'DiffBandit: file history' }),
+      lzextras.key2spec('n', '<leader>gH', '<cmd>DiffBandit log<CR>', { desc = 'DiffBandit: repo history' }),
+      lzextras.key2spec('n', '<leader>gm', '<cmd>DiffBandit merge<CR>', { desc = 'DiffBandit: merge conflict' }),
+    },
+    after = function()
+      require('diffbandit').setup({
+        ui = { fold = { enabled = true } },
+      })
+    end,
+  },
+
+  {
     'oil.nvim',
     lazy = false,
     after = function()
