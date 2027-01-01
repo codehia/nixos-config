@@ -67,6 +67,12 @@ M.setup = function()
   vim.api.nvim_create_autocmd('LspAttach', {
     group = vim.api.nvim_create_augroup('lsp-attach', { clear = true }),
     callback = function(args)
+      if vim.api.nvim_buf_get_name(args.buf):match('^diffview://') then
+        vim.schedule(function()
+          vim.lsp.buf_detach_client(args.buf, args.data.client_id)
+        end)
+        return
+      end
       on_attach(vim.lsp.get_client_by_id(args.data.client_id), args.buf)
     end,
   })
