@@ -14,6 +14,11 @@
       { inputs', ... }:
       {
         home.packages = [ inputs'.zen-browser.packages.beta ];
+        # Zen ignores the package's extraPrefs, and its policies cannot set these prefs.
+        xdg.configFile."zen/Default Profile/user.js".text = ''
+          user_pref("services.sync.engine.spaces", true);
+          user_pref("zen.spaces-sync.normal-tabs", false);
+        '';
       };
   };
 }
